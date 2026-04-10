@@ -1,0 +1,215 @@
+/* ─── Base reset + dark theme ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; background: #0a0a0f; color: #ccd; }
+body { display: flex; }
+
+#app { display: grid; width: 100%; height: 100%; overflow: hidden; }
+
+/* ─── Header ─── */
+.app-header {
+    grid-area: header;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 16px;
+    background: #111118;
+    border-bottom: 1px solid #22223a;
+    z-index: 10;
+}
+.app-header h1 { font-size: 14px; font-weight: 600; letter-spacing: 1px; color: #88aadd; }
+.layout-switcher { display: flex; gap: 4px; }
+.layout-btn {
+    background: #1a1a28; border: 1px solid #333; color: #88a; border-radius: 4px;
+    width: 28px; height: 28px; font-size: 14px; cursor: pointer; transition: all 0.15s;
+}
+.layout-btn:hover { background: #252540; color: #aac; }
+.layout-btn.active { background: #2a2a4a; border-color: #5588cc; color: #88bbff; }
+
+/* ─── Canvas ─── */
+.canvas-wrap {
+    grid-area: canvas;
+    position: relative;
+    background: #050508;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+}
+#gl-canvas {
+    display: block;
+    /* Size set by renderer.resize() — do not override with 100%/100% */
+}
+#dome-editor-canvas {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 2;
+    /* Size synced by main.js to match gl-canvas */
+}
+
+/* ─── Controls panel ─── */
+.controls-panel {
+    grid-area: controls;
+    background: #0e0e18;
+    border-left: 1px solid #1a1a2e;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #333 #111;
+}
+.controls-panel::-webkit-scrollbar { width: 6px; }
+.controls-panel::-webkit-scrollbar-track { background: #111; }
+.controls-panel::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+.controls-inner { padding: 10px 12px 20px; }
+
+/* ─── Overlay toggle (gear button) ─── */
+.overlay-toggle {
+    display: none;
+    position: fixed; bottom: 16px; right: 16px;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #222240; border: 2px solid #4466aa; color: #88bbff;
+    font-size: 22px; cursor: pointer; z-index: 100;
+    transition: all 0.2s;
+}
+.overlay-toggle:hover { background: #333358; transform: scale(1.1); }
+
+/* ─── Sections ─── */
+.ctrl-section { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #181828; }
+.ctrl-section h3 {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+    color: #668; margin-bottom: 8px;
+}
+
+/* ─── Emotion grid ─── */
+.emotion-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px;
+}
+.emotion-grid button {
+    padding: 5px 4px; border: 1px solid #252535; border-radius: 4px;
+    background: #151520; color: #99a; font-size: 10px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; text-align: center;
+    border-left: 3px solid var(--ec, #555);
+}
+.emotion-grid button:hover { background: #1e1e30; color: #ccddff; }
+.emotion-grid button.active { background: #1a2040; border-color: var(--ec, #5588cc); color: #ddeeff; box-shadow: 0 0 8px color-mix(in srgb, var(--ec) 30%, transparent); }
+
+/* ─── Slider rows ─── */
+.slider-row {
+    display: grid; grid-template-columns: 70px 1fr 36px; align-items: center; gap: 6px;
+    margin-bottom: 4px; font-size: 10px; color: #889;
+}
+.slider-row.sub { padding-left: 16px; }
+.slider-row span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slider-row span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: #aab; }
+
+input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 2px;
+    background: #222238; outline: none; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%;
+    background: #5588cc; border: 1px solid #88bbff; cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #5588cc; border: 1px solid #88bbff; cursor: pointer;
+}
+input[type="range"].hue-slider {
+    background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+input[type="range"].hue-slider::-webkit-slider-thumb { background: #fff; border-color: #888; }
+input[type="range"].hue-slider::-moz-range-thumb { background: #fff; border-color: #888; }
+
+/* ─── Toggle rows ─── */
+.toggle-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 6px; font-size: 11px; color: #99a; cursor: pointer;
+}
+.toggle-row input[type="checkbox"] { accent-color: #5588cc; }
+
+/* ─── Overlay group ─── */
+.overlay-group { margin-bottom: 8px; }
+
+
+/* ─── Select ─── */
+select {
+    background: #181828; color: #aab; border: 1px solid #333;
+    border-radius: 4px; padding: 3px 6px; font-size: 10px; width: 100%; cursor: pointer;
+}
+
+/* ─── Edit button ─── */
+.edit-btn {
+    display: block; width: 100%; padding: 5px; margin: 6px 0;
+    background: #1a1a2a; border: 1px solid #333; border-radius: 4px;
+    color: #88a; font-size: 10px; cursor: pointer; transition: all 0.15s;
+}
+.edit-btn:hover { background: #252540; color: #aac; }
+.edit-btn.active { background: #1a2a3a; border-color: #4488cc; color: #88ccff; }
+
+/* ══════════════════════════════════════════════
+   LAYOUT MODES
+   ══════════════════════════════════════════════ */
+
+/* ─── Sidebar (default) ─── */
+.layout-sidebar {
+    grid-template-areas:
+        "header header"
+        "canvas controls";
+    grid-template-columns: 1fr 280px;
+    grid-template-rows: auto 1fr;
+}
+
+/* ─── Bottom panel ─── */
+.layout-bottom {
+    grid-template-areas:
+        "header"
+        "canvas"
+        "controls";
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr 260px;
+}
+.layout-bottom .controls-panel {
+    border-left: none;
+    border-top: 1px solid #1a1a2e;
+    overflow-y: auto;
+}
+.layout-bottom .controls-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0 16px;
+    align-items: start;
+}
+.layout-bottom .emotion-grid { grid-template-columns: repeat(5, 1fr); }
+
+/* ─── Overlay ─── */
+.layout-overlay {
+    grid-template-areas:
+        "header"
+        "canvas";
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+}
+.layout-overlay .controls-panel {
+    position: fixed; top: 38px; right: 0; bottom: 0; width: 300px;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    z-index: 50;
+    border-left: 1px solid #22223a;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.4);
+}
+.layout-overlay .controls-panel.open {
+    transform: translateX(0);
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 700px) {
+    .layout-sidebar {
+        grid-template-areas:
+            "header"
+            "canvas"
+            "controls";
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr 240px;
+    }
+    .layout-sidebar .controls-panel { border-left: none; border-top: 1px solid #1a1a2e; }
+    .emotion-grid { grid-template-columns: repeat(3, 1fr); }
+}

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIS Robot Face</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" class="layout-sidebar">
+
+    <!-- Header -->
+    <header class="app-header">
+        <h1>LIS Robot Face</h1>
+        <div class="layout-switcher">
+            <button class="layout-btn active" data-layout="sidebar" title="Sidebar layout">◫</button>
+            <button class="layout-btn" data-layout="bottom" title="Bottom panel layout">⬓</button>
+            <button class="layout-btn" data-layout="overlay" title="Overlay layout">▣</button>
+        </div>
+    </header>
+
+    <!-- Canvas area -->
+    <div class="canvas-wrap">
+        <canvas id="gl-canvas"></canvas>
+        <canvas id="dome-editor-canvas"></canvas>
+    </div>
+
+    <!-- Overlay toggle (only visible in overlay layout) -->
+    <button id="overlay-toggle" class="overlay-toggle" title="Toggle controls">⚙</button>
+
+    <!-- Controls panel -->
+    <div class="controls-panel">
+        <div class="controls-inner">
+
+            <!-- Emotions -->
+            <section class="ctrl-section">
+                <h3>Emotions</h3>
+                <div id="emotion-grid" class="emotion-grid">
+                    <button data-emotion="calm" style="--ec:#4488ff">Calm</button>
+                    <button data-emotion="thinking" style="--ec:#8866cc">Thinking</button>
+                    <button data-emotion="curious" style="--ec:#33aadd">Curious</button>
+                    <button data-emotion="speak" style="--ec:#5599ee">Speak</button>
+                    <button data-emotion="scan" style="--ec:#00cc88">Scan</button>
+                    <button data-emotion="confusion" style="--ec:#ddaa33">Confusion</button>
+                    <button data-emotion="sad" style="--ec:#5566aa">Sad</button>
+                    <button data-emotion="charge" style="--ec:#6688aa">Charge</button>
+                    <button data-emotion="sleep" style="--ec:#445577">Sleep</button>
+                    <button data-emotion="angry" style="--ec:#ff4433">Angry</button>
+                    <button data-emotion="threat" style="--ec:#cc2200">Threat</button>
+                    <button data-emotion="bonding" style="--ec:#6699ff">Bonding</button>
+                    <button data-emotion="pain" style="--ec:#ee5533">Pain</button>
+                    <button data-emotion="fear" style="--ec:#ddaa44">Fear</button>
+                    <button data-emotion="playfulness" style="--ec:#44ddcc">Playful</button>
+                    <button data-emotion="wonder" style="--ec:#33ddff">Wonder</button>
+                    <button data-emotion="nostalgia" style="--ec:#9966cc">Nostalgia</button>
+                    <button data-emotion="determination" style="--ec:#88bbff">Determined</button>
+                    <button data-emotion="exhaustion" style="--ec:#556688">Exhausted</button>
+                    <button data-emotion="focus" style="--ec:#44bb88">Focus</button>
+                    <button data-emotion="acceptance" style="--ec:#7799bb">Acceptance</button>
+                    <button data-emotion="pride" style="--ec:#eecc44">Pride</button>
+                    <button data-emotion="loneliness" style="--ec:#334466">Loneliness</button>
+                    <button data-emotion="protective" style="--ec:#5588dd">Protective</button>
+                    <button data-emotion="betrayal" style="--ec:#cc4466">Betrayal</button>
+                    <button data-emotion="infinity" style="--ec:#7799ee">Infinity</button>
+                    <button data-emotion="toroid" style="--ec:#6688dd">Toroid</button>
+                    <button data-emotion="helix" style="--ec:#8877dd">Helix</button>
+                    <button data-emotion="vortex" style="--ec:#9955cc">Vortex</button>
+                    <button data-emotion="rose" style="--ec:#dd66aa">Rose</button>
+                    <button data-emotion="lorenz" style="--ec:#ee7744">Lorenz</button>
+                    <button data-emotion="atom" style="--ec:#44ccbb">Atom</button>
+                    <button data-emotion="fibonacci" style="--ec:#77bb44">Fibonacci</button>
+                    <button data-emotion="cascade" style="--ec:#5577bb">Cascade</button>
+                    <button data-emotion="mobius" style="--ec:#aa66dd">Möbius</button>
+                    <button data-emotion="ripple" style="--ec:#44bbcc">Ripple</button>
+                    <button data-emotion="pendulum" style="--ec:#7788cc">Pendulum</button>
+                    <button data-emotion="trefoil" style="--ec:#8866bb">Trefoil</button>
+                    <button data-emotion="intenseFocus" style="--ec:#33ddaa">Intense Focus</button>
+                    <button data-emotion="standby" style="--ec:#ccddff">Standby</button>
+                </div>
+                <label class="slider-row">
+                    <span>Transition</span>
+                    <input type="range" id="transition-speed" min="0.1" max="3" step="0.1" value="1.5">
+                    <span id="transition-speed-val">1.5s</span>
+                </label>
+            </section>
+
+            <!-- Dome shape -->
+            <section class="ctrl-section">
+                <h3>Dome Shape</h3>
+                <label class="slider-row">
+                    <span>Base Shape</span>
+                    <select id="dome-shape">
+                        <option value="circle" selected>Circle</option>
+                        <option value="oval">Oval</option>
+                        <option value="teardrop">Teardrop</option>
+                        <option value="egg">Egg</option>
+                        <option value="roundedRect">Rounded Rect</option>
+                    </select>
+                </label>
+                <button id="dome-edit-toggle" class="edit-btn">✎ Edit Shape</button>
+                <label class="slider-row">
+                    <span>Scale</span>
+                    <input type="range" id="dome-scale" min="50" max="150" value="100">
+                    <span id="dome-scale-val">100</span>
+                </label>
+            </section>
+
+            <!-- Star controls -->
+            <section class="ctrl-section">
+                <h3>Stars</h3>
+                <label class="slider-row">
+                    <span>Size</span>
+                    <input type="range" id="star-size" min="1" max="15" step="0.5" value="10">
+                    <span id="star-size-val">10</span>
+                </label>
+                <label class="slider-row">
+                    <span>Density</span>
+                    <input type="range" id="star-density" min="0" max="5000" value="4595">
+                    <span id="star-density-val">4595</span>
+                </label>
+                <label class="slider-row">
+                    <span>Twinkle Rate</span>
+                    <input type="range" id="star-twinkle" min="0" max="5" step="0.1" value="1.5">
+                    <span id="star-twinkle-val">1.5</span>
+                </label>
+                <label class="slider-row">
+                    <span>Opacity</span>
+                    <input type="range" id="star-opacity" min="0" max="100" value="85">
+                    <span id="star-opacity-val">85</span>
+                </label>
+            </section>
+
+            <!-- Blob controls -->
+            <section class="ctrl-section">
+                <h3>Blobs</h3>
+                <label class="slider-row">
+                    <span>Size</span>
+                    <input type="range" id="blob-size" min="10" max="150" value="45">
+                    <span id="blob-size-val">45</span>
+                </label>
+                <label class="slider-row">
+                    <span>Density</span>
+                    <input type="range" id="blob-density" min="0" max="20" value="8">
+                    <span id="blob-density-val">8</span>
+                </label>
+                <label class="slider-row">
+                    <span>Softness</span>
+                    <input type="range" id="blob-softness" min="1" max="15" step="0.5" value="4">
+                    <span id="blob-softness-val">4</span>
+                </label>
+                <label class="slider-row">
+                    <span>Opacity</span>
+                    <input type="range" id="blob-opacity" min="0" max="100" value="70">
+                    <span id="blob-opacity-val">70</span>
+                </label>
+            </section>
+
+            <!-- Star color -->
+            <section class="ctrl-section">
+                <h3>Star Color</h3>
+                <label class="slider-row">
+                    <span>Hue</span>
+                    <input type="range" id="star-hue" min="0" max="360" value="220" class="hue-slider">
+                    <span id="star-hue-val">220</span>
+                </label>
+                <label class="slider-row">
+                    <span>Saturation</span>
+                    <input type="range" id="star-sat" min="0" max="100" value="40">
+                    <span id="star-sat-val">40</span>
+                </label>
+                <label class="slider-row">
+                    <span>Intensity</span>
+                    <input type="range" id="star-intensity" min="0" max="100" value="80">
+                    <span id="star-intensity-val">80</span>
+                </label>
+                <label class="slider-row">
+                    <span>Bloom</span>
+                    <input type="range" id="bloom-radius-star" min="0" max="30" value="6">
+                    <span id="bloom-radius-star-val">6</span>
+                </label>
+            </section>
+
+            <!-- Blob color -->
+            <section class="ctrl-section">
+                <h3>Blob Color</h3>
+                <label class="slider-row">
+                    <span>Hue</span>
+                    <input type="range" id="blob-hue" min="0" max="360" value="220" class="hue-slider">
+                    <span id="blob-hue-val">220</span>
+                </label>
+                <label class="slider-row">
+                    <span>Saturation</span>
+                    <input type="range" id="blob-sat" min="0" max="100" value="55">
+                    <span id="blob-sat-val">55</span>
+                </label>
+                <label class="slider-row">
+                    <span>Intensity</span>
+                    <input type="range" id="blob-intensity" min="0" max="100" value="55">
+                    <span id="blob-intensity-val">55</span>
+                </label>
+                <label class="slider-row">
+                    <span>Bloom</span>
+                    <input type="range" id="bloom-radius-blob" min="0" max="60" value="9">
+                    <span id="bloom-radius-blob-val">9</span>
+                </label>
+            </section>
+
+            <!-- Movement -->
+            <section class="ctrl-section">
+                <h3>Movement</h3>
+                <label class="slider-row">
+                    <span>Center Bias</span>
+                    <input type="range" id="center-bias" min="0" max="100" value="65">
+                    <span id="center-bias-val">65</span>
+                </label>
+                <label class="slider-row">
+                    <span>Depth Layers</span>
+                    <input type="range" id="depth-layers" min="1" max="5" value="3">
+                    <span id="depth-layers-val">3</span>
+                </label>
+                <label class="slider-row">
+                    <span>Parallax</span>
+                    <input type="range" id="parallax-intensity" min="0" max="100" value="60">
+                    <span id="parallax-intensity-val">60</span>
+                </label>
+            </section>
+
+            <!-- Overlays -->
+            <section class="ctrl-section">
+                <h3>Overlays</h3>
+                <div class="overlay-group">
+                    <label class="toggle-row">
+                        <input type="checkbox" id="scanline-toggle">
+                        <span>Scanline Sweep</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Intensity</span>
+                        <input type="range" id="scanline-intensity" min="0" max="100" value="30">
+                        <span id="scanline-intensity-val">30</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Speed</span>
+                        <input type="range" id="scanline-speed" min="0" max="100" value="20">
+                        <span id="scanline-speed-val">20</span>
+                    </label>
+                </div>
+                <div class="overlay-group">
+                    <label class="toggle-row">
+                        <input type="checkbox" id="grain-toggle">
+                        <span>Film Grain</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Intensity</span>
+                        <input type="range" id="grain-intensity" min="0" max="100" value="30">
+                        <span id="grain-intensity-val">30</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Size</span>
+                        <input type="range" id="grain-size" min="1" max="100" value="50">
+                        <span id="grain-size-val">50</span>
+                    </label>
+                </div>
+                <div class="overlay-group">
+                    <label class="toggle-row">
+                        <input type="checkbox" id="crt-toggle">
+                        <span>CRT Phosphor</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Intensity</span>
+                        <input type="range" id="crt-intensity" min="0" max="100" value="30">
+                        <span id="crt-intensity-val">30</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Line Width</span>
+                        <input type="range" id="crt-width" min="5" max="100" value="30">
+                        <span id="crt-width-val">30</span>
+                    </label>
+                </div>
+                <div class="overlay-group">
+                    <label class="toggle-row">
+                        <input type="checkbox" id="spiral-toggle">
+                        <span>Spiral Galaxy</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Angle</span>
+                        <input type="range" id="spiral-angle" min="0" max="90" value="90">
+                        <span id="spiral-angle-val">90</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Density</span>
+                        <input type="range" id="spiral-density" min="1" max="100" value="50">
+                        <span id="spiral-density-val">50</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Glow</span>
+                        <input type="range" id="spiral-glow" min="0" max="100" value="50">
+                        <span id="spiral-glow-val">50</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Arms</span>
+                        <input type="range" id="spiral-arms" min="1" max="12" value="4">
+                        <span id="spiral-arms-val">4</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Speed</span>
+                        <input type="range" id="spiral-speed" min="0" max="100" value="30">
+                        <span id="spiral-speed-val">30</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Radius</span>
+                        <input type="range" id="spiral-radius" min="5" max="100" value="50">
+                        <span id="spiral-radius-val">50</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Dome reflection -->
+            <section class="ctrl-section">
+                <h3>Dome Reflection</h3>
+                <div class="overlay-group">
+                    <label class="toggle-row">
+                        <input type="checkbox" id="specular-toggle" checked>
+                        <span>Specular Highlight</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>X</span>
+                        <input type="range" id="specular-x" min="0" max="100" value="38">
+                        <span id="specular-x-val">38</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Y</span>
+                        <input type="range" id="specular-y" min="0" max="100" value="32">
+                        <span id="specular-y-val">32</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Size</span>
+                        <input type="range" id="specular-size" min="0" max="100" value="50">
+                        <span id="specular-size-val">50</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Intensity</span>
+                        <input type="range" id="specular-intensity" min="0" max="100" value="35">
+                        <span id="specular-intensity-val">35</span>
+                    </label>
+                </div>
+                <div class="overlay-group">
+                    <label class="toggle-row">
+                        <input type="checkbox" id="fresnel-toggle" checked>
+                        <span>Fresnel Rim Glow</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Width</span>
+                        <input type="range" id="fresnel-width" min="0" max="100" value="15">
+                        <span id="fresnel-width-val">15</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Intensity</span>
+                        <input type="range" id="fresnel-intensity" min="0" max="100" value="40">
+                        <span id="fresnel-intensity-val">40</span>
+                    </label>
+                    <label class="slider-row sub">
+                        <span>Color (Hue)</span>
+                        <input type="range" id="fresnel-hue" min="0" max="360" value="210" class="hue-slider">
+                        <span id="fresnel-hue-val">210</span>
+                    </label>
+                </div>
+            </section>
+
+        </div><!-- .controls-inner -->
+    </div><!-- .controls-panel -->
+
+</div><!-- #app -->
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

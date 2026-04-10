@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSRep — Robot Widget Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  SAMPLE PAGE STYLES — completely independent of robot widget ║
+   ║  Swap freely without touching RobotBehavior or RobotRenderer ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+:root {
+  --p:#8B00D4; --g:#00AA55; --pg:rgba(139,0,212,0.12);
+  --bg:#F7F3FF; --card:#fff; --text:#1A0533; --muted:#7A6A9A; --bd:rgba(139,0,212,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+
+/* ── Nav */
+#page-nav {
+  position:sticky;top:0;z-index:500;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1rem 4rem;
+  background:rgba(247,243,255,0.88);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--bd);
+}
+.p-logo{font-family:'Orbitron',sans-serif;font-weight:700;font-size:1.25rem;color:var(--p);letter-spacing:2px;}
+.p-nav-links{display:flex;gap:2rem;list-style:none;}
+.p-nav-links a{color:var(--muted);text-decoration:none;font-size:0.875rem;font-weight:500;transition:color .2s;}
+.p-nav-links a:hover{color:var(--p);}
+.p-btn{
+  display:inline-block;padding:.6rem 1.6rem;border-radius:50px;
+  font-weight:600;font-size:.875rem;cursor:pointer;
+  text-decoration:none;border:none;transition:all .2s;
+}
+.p-btn-primary{background:var(--p);color:#fff;box-shadow:0 4px 18px rgba(139,0,212,.3);}
+.p-btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(139,0,212,.4);}
+.p-btn-outline{background:transparent;color:var(--p);border:1.5px solid var(--p);}
+.p-btn-outline:hover{background:var(--p);color:#fff;}
+
+/* ── Hero */
+#hero {
+  min-height:92vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  padding:6rem 3rem;
+  background:radial-gradient(ellipse at 50% 70%,rgba(139,0,212,.07) 0%,transparent 65%);
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(0,170,85,.08);border:1px solid rgba(0,170,85,.28);
+  color:var(--g);padding:.4rem 1rem;border-radius:50px;
+  font-size:.72rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:2rem;
+}
+#hero h1{
+  font-family:'Orbitron',sans-serif;font-size:3rem;font-weight:700;
+  line-height:1.2;margin-bottom:1.4rem;max-width:700px;
+}
+#hero h1 em{font-style:normal;color:var(--p);}
+#hero p{font-size:1.05rem;color:var(--muted);line-height:1.8;max-width:520px;margin-bottom:2.5rem;}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.hero-stats{
+  display:flex;gap:3.5rem;margin-top:4rem;padding-top:2.2rem;
+  border-top:1px solid var(--bd);justify-content:center;
+}
+.hs-n{font-family:'Orbitron',sans-serif;font-size:1.9rem;font-weight:700;color:var(--p);}
+.hs-l{font-size:.78rem;color:var(--muted);margin-top:.2rem;}
+
+/* ── Section base */
+.p-sec{padding:5rem 4rem;max-width:1180px;margin:0 auto;}
+.p-sec-alt{background:#fff;}
+.p-sec-alt .p-sec{max-width:1180px;}
+.p-sec-head{text-align:center;margin-bottom:3.5rem;}
+.p-sec-tag{display:block;font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--p);margin-bottom:.6rem;}
+.p-sec-head h2{font-family:'Orbitron',sans-serif;font-size:1.9rem;font-weight:700;line-height:1.3;}
+.p-sec-head p{color:var(--muted);font-size:.9rem;margin-top:.8rem;line-height:1.75;}
+
+/* ── Features */
+#features{padding:5rem 4rem;}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;max-width:1100px;margin:0 auto;}
+.feat-card{
+  background:#fff;border:1px solid var(--bd);border-radius:20px;
+  padding:1.8rem;transition:all .3s;position:relative;overflow:hidden;
+}
+.feat-card::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--p),var(--g));
+  transform:scaleX(0);transition:transform .3s;transform-origin:left;
+}
+.feat-card:hover{border-color:rgba(139,0,212,.3);transform:translateY(-4px);box-shadow:0 16px 36px rgba(139,0,212,.09);}
+.feat-card:hover::after{transform:scaleX(1);}
+.feat-icon{width:46px;height:46px;border-radius:12px;background:rgba(139,0,212,.08);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1.1rem;}
+.feat-card h3{font-size:.95rem;font-weight:700;margin-bottom:.55rem;}
+.feat-card p{font-size:.85rem;color:var(--muted);line-height:1.75;}
+
+/* ── Pricing */
+#pricing{padding:5rem 4rem;background:#fff;}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;max-width:1050px;margin:0 auto;}
+.price-card{
+  background:var(--bg);border:1.5px solid var(--bd);border-radius:22px;
+  padding:2.2rem;position:relative;transition:all .3s;
+}
+.price-card.featured{border-color:var(--p);background:#fff;box-shadow:0 0 44px rgba(139,0,212,.12);}
+.price-badge{
+  position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+  background:var(--p);color:#fff;padding:.25rem 1.2rem;
+  border-radius:50px;font-size:.7rem;font-weight:700;white-space:nowrap;
+}
+.price-tier{font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem;}
+.price-amount{font-family:'Orbitron',sans-serif;font-size:2.1rem;font-weight:700;margin-bottom:.3rem;}
+.price-amount sup{font-size:1rem;font-weight:400;color:var(--muted);}
+.price-amount span{font-size:.85rem;color:var(--muted);}
+.price-desc{font-size:.83rem;color:var(--muted);line-height:1.65;margin-bottom:1.6rem;}
+.price-feats{list-style:none;margin-bottom:1.8rem;}
+.price-feats li{font-size:.83rem;color:var(--muted);margin-bottom:.6rem;display:flex;gap:.6rem;align-items:flex-start;}
+.price-feats li::before{content:'✓';color:var(--g);font-weight:700;flex-shrink:0;}
+
+/* ── CTA Banner */
+#cta{
+  background:linear-gradient(140deg,#1a003a,#08001a);
+  padding:5.5rem 3rem;text-align:center;position:relative;overflow:hidden;
+}
+#cta::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 50%,rgba(139,0,212,.2),transparent 55%),
+             radial-gradient(ellipse at 72% 42%,rgba(0,170,85,.1),transparent 55%);
+}
+.cta-inner{position:relative;z-index:1;}
+#cta h2{font-family:'Orbitron',sans-serif;font-size:2.2rem;font-weight:700;color:#fff;margin-bottom:1rem;}
+#cta p{color:rgba(255,255,255,.55);margin-bottom:2rem;font-size:.95rem;}
+.btn-white{background:#fff;color:var(--p);padding:.8rem 2.2rem;border-radius:50px;font-weight:700;font-size:.9rem;text-decoration:none;display:inline-block;transition:all .2s;margin:.4rem;}
+.btn-white:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(255,255,255,.2);}
+.btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.3);padding:.8rem 2.2rem;border-radius:50px;font-weight:600;font-size:.9rem;text-decoration:none;display:inline-block;transition:all .2s;margin:.4rem;}
+.btn-ghost:hover{border-color:rgba(255,255,255,.7);}
+
+footer{
+  background:#06000F;padding:1.6rem 4rem;
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid rgba(139,0,212,.14);
+}
+.foot-logo{font-family:'Orbitron',sans-serif;font-size:1rem;color:var(--p);font-weight:700;}
+footer p{color:rgba(255,255,255,.2);font-size:.8rem;}
+
+/* ── Tour start button (demo) */
+#tour-btn{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9990;
+  background:var(--p);color:#fff;border:none;padding:.7rem 2rem;
+  border-radius:50px;font-family:'Plus Jakarta Sans',sans-serif;
+  font-size:.875rem;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 20px rgba(139,0,212,.4);transition:all .2s;
+}
+#tour-btn:hover{transform:translateX(-50%) translateY(-2px);box-shadow:0 8px 28px rgba(139,0,212,.5);}
+#tour-btn.hidden{display:none;}
+
+/* ╔══════════════════════════════════════════════════════════════╗
+   ║  ROBOT WIDGET STYLES — owned entirely by RobotRenderer       ║
+   ║  These are the ONLY styles the robot touches                 ║
+   ╚══════════════════════════════════════════════════════════════╝ */
+.rbt-wrap {
+  position: fixed;
+  z-index: 9000;
+  width: 112px;
+  /* movement is driven by JS via left/top */
+  transition: left .6s cubic-bezier(.4,0,.2,1), top .6s cubic-bezier(.4,0,.2,1);
+  user-select: none;
+}
+.rbt-robot-svg {
+  display: block;
+  margin: 0 auto;
+  width: 100px;
+  height: 128px;
+  cursor: grab;
+  filter: drop-shadow(0 8px 20px rgba(139,0,212,.22));
+  animation: rbt-float 3.2s ease-in-out infinite;
+}
+.rbt-robot-svg:active { cursor: grabbing; }
+
+/* Idle float */
+@keyframes rbt-float {
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-9px);}
+}
+/* Nod */
+@keyframes rbt-nod-anim {
+  0%,100%{transform:translateY(0);}
+  25%{transform:translateY(-8px);}
+  55%{transform:translateY(4px);}
+  80%{transform:translateY(-4px);}
+}
+/* Shake */
+@keyframes rbt-shake-anim {
+  0%,100%{transform:translateX(0);}
+  20%{transform:translateX(-9px);}
+  40%{transform:translateX(9px);}
+  60%{transform:translateX(-6px);}
+  80%{transform:translateX(6px);}
+}
+/* Wave — applied to the right-arm element */
+@keyframes rbt-wave-anim {
+  0%    {transform:rotate(0deg);}
+  20%   {transform:rotate(-30deg);}
+  40%   {transform:rotate(12deg);}
+  60%   {transform:rotate(-28deg);}
+  80%   {transform:rotate(10deg);}
+  100%  {transform:rotate(0deg);}
+}
+/* Thinking dot bounce */
+@keyframes rbt-dot-bounce {
+  0%,80%,100%{transform:translateY(0);opacity:.3;}
+  40%{transform:translateY(-5px);opacity:1;}
+}
+/* Sound wave ring */
+@keyframes rbt-ring-expand {
+  0%{transform:scale(.4);opacity:.9;}
+  100%{transform:scale(2.4);opacity:0;}
+}
+/* Highlight pulse */
+@keyframes rbt-hl-pulse {
+  0%,100%{box-shadow:0 0 0 5px rgba(139,0,212,.12),0 0 22px rgba(139,0,212,.15);}
+  50%{box-shadow:0 0 0 9px rgba(139,0,212,.08),0 0 40px rgba(139,0,212,.28);}
+}
+
+/* ── States driven via class on .rbt-wrap ── */
+.rbt-nodding  .rbt-robot-svg{animation:rbt-nod-anim .55s ease-in-out 2, rbt-float 3.2s ease-in-out infinite 1.1s;}
+.rbt-shaking  .rbt-robot-svg{animation:rbt-shake-anim .55s ease-in-out, rbt-float 3.2s ease-in-out infinite .55s;}
+.rbt-waving   #rbt-arm-r{animation:rbt-wave-anim .65s ease-in-out 2;transform-origin:91px 87px;}
+
+/* ── Speech / thought bubble ── */
+.rbt-bubble {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 13px 17px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .82rem;
+  line-height: 1.55;
+  color: #1A0533;
+  box-shadow: 0 6px 28px rgba(0,0,0,.12), 0 0 0 1px rgba(139,0,212,.1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s, bottom .3s;
+  bottom: 135px;
+  white-space: normal;
+}
+.rbt-bubble.rbt-b-visible { opacity: 1; pointer-events: auto; }
+
+/* Triangle tail */
+.rbt-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 10px solid #fff;
+}
+
+/* Thought variant — cloud border, no tail */
+.rbt-bubble.rbt-thought {
+  background: #F3EEFF;
+  border: 2px dashed rgba(139,0,212,.3);
+  font-style: italic;
+  color: #5A3A7E;
+}
+.rbt-bubble.rbt-thought::after { display: none; }
+.rbt-bubble.rbt-thought::before {
+  content: '';
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px; height: 18px;
+  background: radial-gradient(circle at 30% 50%,#F3EEFF 40%,transparent 40%),
+              radial-gradient(circle at 70% 50%,#F3EEFF 40%,transparent 40%),
+              radial-gradient(circle at 50% 20%,#F3EEFF 50%,transparent 50%);
+}
+
+/* Thinking dots inside thought bubble */
+.rbt-think-dots {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.rbt-think-dots span {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--p,#8B00D4);
+  display: inline-block;
+  animation: rbt-dot-bounce 1.1s ease-in-out infinite;
+}
+.rbt-think-dots span:nth-child(2){animation-delay:.2s;}
+.rbt-think-dots span:nth-child(3){animation-delay:.4s;}
+
+/* ── Listening rings ── */
+.rbt-listen-wrap {
+  position: absolute;
+  bottom: 118px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px; height: 60px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.rbt-listen-wrap.rbt-l-active { display: flex; }
+.rbt-ring {
+  position: absolute;
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(0,170,85,.5);
+  animation: rbt-ring-expand 1.8s ease-out infinite;
+}
+.rbt-ring:nth-child(2){animation-delay:.5s;}
+.rbt-ring:nth-child(3){animation-delay:1s;}
+
+/* ── Highlight overlay ── */
+.rbt-highlight-box {
+  position: fixed;
+  z-index: 8999;
+  pointer-events: none;
+  border: 2.5px solid #8B00D4;
+  border-radius: 10px;
+  display: none;
+  animation: rbt-hl-pulse 1.6s ease-in-out infinite;
+  transition: left .35s ease, top .35s ease, width .35s ease, height .35s ease;
+}
+.rbt-highlight-box.rbt-hl-visible { display: block; }
+
+/* ── Small name tag under robot ── */
+.rbt-nametag {
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .68rem;
+  font-weight: 700;
+  color: #8B00D4;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 4px;
+  opacity: .7;
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     SAMPLE PAGE CONTENT — completely separate from robot
+     ═══════════════════════════════════════════════════════ -->
+
+<nav id="page-nav">
+  <div class="p-logo">DSRep</div>
+  <ul class="p-nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#cta">Contact</a></li>
+  </ul>
+  <a href="#cta" class="p-btn p-btn-primary">Book Demo</a>
+</nav>
+
+<section id="hero">
+  <div class="hero-badge">★ AI-Powered Digital Sales</div>
+  <h1>Your Website.<br>Now a <em>Digital Store.</em></h1>
+  <p>DSRep puts a smart AI sales agent on your site. It guides customers, answers questions, and closes deals — 24/7, without ever calling in sick.</p>
+  <div class="hero-btns">
+    <a href="#cta" class="p-btn p-btn-primary">Start Free Trial</a>
+    <a href="#features" class="p-btn p-btn-outline">See Features</a>
+  </div>
+  <div class="hero-stats">
+    <div><div class="hs-n">3.4×</div><div class="hs-l">Average ROI</div></div>
+    <div><div class="hs-n">68%</div><div class="hs-l">Query Resolution</div></div>
+    <div><div class="hs-n">24/7</div><div class="hs-l">Always On</div></div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="p-sec-head">
+    <span class="p-sec-tag">Core Capabilities</span>
+    <h2>Everything a great sales rep does — automated.</h2>
+    <p>From first hello to confirmed checkout, DSRep handles the full journey.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🤖</div>
+      <h3>AI Sales Agent</h3>
+      <p>Answers queries, handles objections, and guides shoppers — exactly like your best in-store rep, scaled infinitely.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🎯</div>
+      <h3>Deep Personalization</h3>
+      <p>Learns from every visit to deliver hyper-relevant recommendations and offers unique to each customer.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🌍</div>
+      <h3>50+ Languages</h3>
+      <p>Communicate naturally in your customer's language — zero delays, no cultural missteps, real global reach.</p>
+    </div>
+  </div>
+</section>
+
+<div class="p-sec-alt">
+<section id="pricing" class="p-sec">
+  <div class="p-sec-head">
+    <span class="p-sec-tag">Transparent Pricing</span>
+    <h2>Simple plans. Extraordinary returns.</h2>
+    <p>14-day free trial on every plan. No credit card to start.</p>
+  </div>
+  <div class="price-grid">
+    <div class="price-card">
+      <div class="price-tier">Starter</div>
+      <div class="price-amount"><sup>$</sup>299<span>/mo</span></div>
+      <div class="price-desc">For small businesses taking their first step with AI selling.</div>
+      <ul class="price-feats">
+        <li>10,000 conversations/mo</li>
+        <li>1 agent persona</li>
+        <li>500 SKU catalog sync</li>
+        <li>Basic analytics</li>
+      </ul>
+      <a href="#cta" class="p-btn p-btn-outline" style="display:block;text-align:center;">Get started</a>
+    </div>
+    <div class="price-card featured">
+      <div class="price-badge">Most Popular</div>
+      <div class="price-tier">Growth</div>
+      <div class="price-amount"><sup>$</sup>899<span>/mo</span></div>
+      <div class="price-desc">For scaling brands turning their site into a revenue engine.</div>
+      <ul class="price-feats">
+        <li>100,000 conversations/mo</li>
+        <li>3 custom personas</li>
+        <li>Unlimited catalog</li>
+        <li>Revenue attribution</li>
+        <li>CRM integrations</li>
+      </ul>
+      <a href="#cta" class="p-btn p-btn-primary" style="display:block;text-align:center;">Get started</a>
+    </div>
+    <div class="price-card">
+      <div class="price-tier">Enterprise</div>
+      <div class="price-amount" style="font-size:1.6rem;padding-top:.4rem;">Custom</div>
+      <div class="price-desc">Full white-label, custom AI training, SLA guarantee.</div>
+      <ul class="price-feats">
+        <li>Unlimited conversations</li>
+        <li>Dedicated AI engineer</li>
+        <li>99.9% uptime SLA</li>
+        <li>Full API + white-label</li>
+      </ul>
+      <a href="#cta" class="p-btn p-btn-outline" style="display:block;text-align:center;">Talk to sales</a>
+    </div>
+  </div>
+</section>
+</div>
+
+<section id="cta">
+  <div class="cta-inner">
+    <h2>Ready to open your digital store?</h2>
+    <p>Join 2,400+ businesses already converting more visitors with DSRep.</p>
+    <a href="#" class="btn-white">Book a Free Demo</a>
+    <a href="#" class="btn-ghost">Start Free Trial</a>
+    <p style="color:rgba(255,255,255,.2);font-size:.75rem;margin-top:1.5rem;">No credit card · 14-day trial · Up in under 1 hour</p>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-logo">DSRep</div>
+  <p>© 2025 DSRep Inc.</p>
+  <p style="color:rgba(255,255,255,.2);font-size:.8rem;">Privacy · Terms · Blog</p>
+</footer>
+
+<!-- Start Tour button (demo trigger) -->
+<button id="tour-btn">▶ Start Robot Tour</button>
+
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║                    ROBOT WIDGET SYSTEM                       ║
+     ║  Three fully separated classes:                              ║
+     ║    1. RobotBehavior  — state machine + queue (no DOM)        ║
+     ║    2. RobotRenderer  — all visuals, subscribes to behavior   ║
+     ║    3. Robot          — public chainable API, wires both      ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════════════════
+   CLASS 1: RobotBehavior
+   Pure state machine + action queue.
+   Emits CustomEvents — has ZERO knowledge of the DOM or rendering.
+   ══════════════════════════════════════════════════════════════════ */
+class RobotBehavior extends EventTarget {
+  constructor() {
+    super();
+    this._state  = 'idle';
+    this._queue  = [];
+    this._active = false;
+  }
+
+  /* ── Getters ── */
+  get state() { return this._state; }
+
+  /* ── Internal: emit state change ── */
+  _setState(state, data = {}) {
+    this._state = state;
+    this.dispatchEvent(new CustomEvent('rbt:state', { detail: { state, ...data } }));
+    this.dispatchEvent(new CustomEvent(`rbt:${state}`, { detail: data }));
+  }
+
+  /* ── Internal: push onto queue, start drain if idle ── */
+  _push(fn) {
+    return new Promise(resolve => {
+      this._queue.push(async () => { await fn(); resolve(); });
+      if (!this._active) this._drain();
+    });
+  }
+
+  /* ── Internal: drain the action queue sequentially ── */
+  async _drain() {
+    this._active = true;
+    while (this._queue.length) {
+      const fn = this._queue.shift();
+      await fn();
+    }
+    this._active = false;
+    this._setState('idle');
+  }
+
+  /* ════════════════════════════════
+     PUBLIC BEHAVIOR ACTIONS
+     Each returns a Promise that resolves when the action ends.
+     Call these via the Robot class (which handles chaining).
+     ════════════════════════════════ */
+
+  /** Speak text. Auto-duration based on text length if not supplied. */
+  speak(text, ms) {
+    return this._push(() => new Promise(resolve => {
+      const duration = ms ?? Math.max(2400, text.length * 52);
+      this._setState('speaking', { text });
+      setTimeout(resolve, duration);
+    }));
+  }
+
+  /** Show a thought bubble with text. */
+  think(text, ms) {
+    return this._push(() => new Promise(resolve => {
+      const duration = ms ?? Math.max(2200, text.length * 52);
+      this._setState('thinking', { text });
+      setTimeout(resolve, duration);
+    }));
+  }
+
+  /** Enter listening state for a duration. */
+  listen(ms = 3500) {
+    return this._push(() => new Promise(resolve => {
+      this._setState('listening');
+      setTimeout(resolve, ms);
+    }));
+  }
+
+  /** Wave gesture. */
+  wave(ms = 1400) {
+    return this._push(() => new Promise(resolve => {
+      this._setState('waving');
+      setTimeout(resolve, ms);
+    }));
+  }
+
+  /** Nod yes. */
+  nod(ms = 1100) {
+    return this._push(() => new Promise(resolve => {
+      this._setState('nodding');
+      setTimeout(resolve, ms);
+    }));
+  }
+
+  /** Shake no. */
+  shake(ms = 900) {
+    return this._push(() => new Promise(resolve => {
+      this._setState('shaking');
+      setTimeout(resolve, ms);
+    }));
+  }
+
+  /** Pause (delay step in queue). */
+  wait(ms) {
+    return this._push(() => new Promise(resolve => setTimeout(resolve, ms)));
+  }
+
+  /** Immediately return to idle and clear queue. */
+  stop() {
+    this._queue  = [];
+    this._active = false;
+    this._setState('idle');
+  }
+
+  /** Inject a custom action into the queue. fn must return a Promise. */
+  custom(fn) {
+    return this._push(fn);
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   CLASS 2: RobotRenderer
+   Owns ALL DOM, CSS, SVG, and animation logic.
+   Subscribes to RobotBehavior events — knows nothing about business logic.
+   Can be entirely replaced without touching RobotBehavior or Robot.
+   ══════════════════════════════════════════════════════════════════ */
+class RobotRenderer {
+  /**
+   * @param {Object} opts
+   * @param {string} opts.name        - Name shown under robot
+   * @param {string} opts.primaryColor
+   * @param {string} opts.accentColor
+   * @param {string} opts.bodyColor
+   */
+  constructor(opts = {}) {
+    this._o = {
+      name:         opts.name         ?? 'DSRep',
+      primaryColor: opts.primaryColor ?? '#8B00D4',
+      accentColor:  opts.accentColor  ?? '#00AA55',
+      bodyColor:    opts.bodyColor    ?? '#EDE6FF',
+    };
+    this._wrap      = null;
+    this._svgEl     = null;
+    this._bubble    = null;
+    this._listenEl  = null;
+    this._hlBox     = null;
+    this._mouthPath = null;
+    this._mouthTimer = null;
+    this._blinkTimer = null;
+    this._x = 0;
+    this._y = 0;
+    // Pupil home positions
+    this._pupils = [
+      { el: null, hx: 34, hy: 48 },
+      { el: null, hx: 66, hy: 48 },
+    ];
+  }
+
+  /* ── Mount into the page ── */
+  mount(parent = document.body) {
+    this._buildDOM(parent);
+    this._startBlink();
+    this._trackMouse();
+    return this;
+  }
+
+  /* ── Build all DOM elements ── */
+  _buildDOM(parent) {
+    // Highlight overlay (sibling to wrap, not child)
+    this._hlBox = document.createElement('div');
+    this._hlBox.className = 'rbt-highlight-box';
+    parent.appendChild(this._hlBox);
+
+    // Main wrapper
+    this._wrap = document.createElement('div');
+    this._wrap.className = 'rbt-wrap';
+    this._wrap.style.cssText = 'left:-200px;top:-200px;'; // offscreen until placed
+
+    // Listening rings
+    this._listenEl = document.createElement('div');
+    this._listenEl.className = 'rbt-listen-wrap';
+    this._listenEl.innerHTML = `<div class="rbt-ring"></div><div class="rbt-ring"></div><div class="rbt-ring"></div>`;
+
+    // Bubble
+    this._bubble = document.createElement('div');
+    this._bubble.className = 'rbt-bubble';
+
+    // Robot SVG
+    const svgWrap = document.createElement('div');
+    svgWrap.innerHTML = this._buildSVG();
+    this._svgEl = svgWrap.firstElementChild;
+
+    // Name tag
+    const tag = document.createElement('div');
+    tag.className = 'rbt-nametag';
+    tag.textContent = this._o.name;
+
+    this._wrap.appendChild(this._listenEl);
+    this._wrap.appendChild(this._bubble);
+    this._wrap.appendChild(this._svgEl);
+    this._wrap.appendChild(tag);
+    parent.appendChild(this._wrap);
+
+    // Store pupil refs
+    this._pupils[0].el = this._svgEl.getElementById('rbt-pupil-l');
+    this._pupils[1].el = this._svgEl.getElementById('rbt-pupil-r');
+    this._mouthPath    = this._svgEl.getElementById('rbt-mouth');
+
+    // Drag to reposition
+    this._enableDrag();
+  }
+
+  /* ── Build the cute robot SVG ── */
+  _buildSVG() {
+    const p = this._o.primaryColor;
+    const g = this._o.accentColor;
+    const b = this._o.bodyColor;
+    const bs = '#CFC0EC';  // border/stroke
+
+    return `
+<svg class="rbt-robot-svg" id="rbt-svg-root" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+  <!-- Antenna -->
+  <line x1="50" y1="8" x2="50" y2="22" stroke="${bs}" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="50" cy="6" r="5" fill="${p}" id="rbt-antenna-tip">
+    <animate attributeName="r" values="5;6.5;5" dur="1.8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;0.3;1" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Head -->
+  <rect x="9" y="20" width="82" height="64" rx="26" fill="${b}" stroke="${bs}" stroke-width="1.2"/>
+  <!-- Head shine -->
+  <ellipse cx="34" cy="30" rx="18" ry="10" fill="rgba(255,255,255,0.28)" transform="rotate(-12,34,30)"/>
+
+  <!-- Rosy cheeks -->
+  <ellipse cx="17" cy="57" rx="9" ry="6" fill="#FFB3C6" opacity="0.32"/>
+  <ellipse cx="83" cy="57" rx="9" ry="6" fill="#FFB3C6" opacity="0.32"/>
+
+  <!-- Eye whites -->
+  <circle cx="34" cy="48" r="12.5" fill="white" stroke="${bs}" stroke-width=".6"/>
+  <circle cx="66" cy="48" r="12.5" fill="white" stroke="${bs}" stroke-width=".6"/>
+
+  <!-- Pupils (tracked via JS) -->
+  <circle id="rbt-pupil-l" cx="34" cy="48" r="6.5" fill="${p}"/>
+  <circle id="rbt-pupil-r" cx="66" cy="48" r="6.5" fill="${p}"/>
+
+  <!-- Pupil inner shine dots -->
+  <circle id="rbt-shine-l" cx="37" cy="45" r="2.3" fill="white" opacity="0.85"/>
+  <circle id="rbt-shine-r" cx="69" cy="45" r="2.3" fill="white" opacity="0.85"/>
+
+  <!-- Eyelids (for blinking — JS controls scaleY) -->
+  <rect id="rbt-lid-l" x="21.5" y="35.5" width="25" height="25" rx="12" fill="${b}" style="transform-origin:34px 35.5px;transform:scaleY(0);"/>
+  <rect id="rbt-lid-r" x="53.5" y="35.5" width="25" height="25" rx="12" fill="${b}" style="transform-origin:66px 35.5px;transform:scaleY(0);"/>
+
+  <!-- Mouth (path manipulated per expression) -->
+  <path id="rbt-mouth" d="M 36 67 Q 50 75 64 67" stroke="${p}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+
+  <!-- Body -->
+  <rect x="17" y="88" width="66" height="38" rx="14" fill="${b}" stroke="${bs}" stroke-width="1.2"/>
+
+  <!-- Left arm -->
+  <rect x="1" y="89" width="14" height="28" rx="7" fill="${b}" stroke="${bs}" stroke-width="1.2"/>
+
+  <!-- Right arm (id for wave animation) -->
+  <rect id="rbt-arm-r" x="85" y="89" width="14" height="28" rx="7" fill="${b}" stroke="${bs}" stroke-width="1.2"/>
+
+  <!-- Chest panel -->
+  <rect x="31" y="95" width="38" height="23" rx="7" fill="white" opacity="0.55" stroke="${bs}" stroke-width=".8"/>
+
+  <!-- Chest status light -->
+  <circle cx="50" cy="106" r="5.5" fill="${g}" id="rbt-chest-led">
+    <animate attributeName="opacity" values="1;0.35;1" dur="2.1s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Feet -->
+  <ellipse cx="36" cy="129" rx="12.5" ry="4.5" fill="${b}" stroke="${bs}" stroke-width="1"/>
+  <ellipse cx="64" cy="129" rx="12.5" ry="4.5" fill="${b}" stroke="${bs}" stroke-width="1"/>
+</svg>`;
+  }
+
+  /* ─────────────────────────────────────────
+     STATE REACTION METHODS
+     Called by Robot when behavior state changes
+     ───────────────────────────────────────── */
+
+  onIdle() {
+    this._clearStateClasses();
+    this._hideBubble();
+    this._listenEl.classList.remove('rbt-l-active');
+    this._stopMouth();
+    this._setFace('happy');
+  }
+
+  onSpeaking(text) {
+    this._clearStateClasses();
+    this._setFace('speaking');
+    this._animateMouth();
+    this._showSpeechBubble(text);
+  }
+
+  onThinking(text) {
+    this._clearStateClasses();
+    this._setFace('thinking');
+    this._stopMouth();
+    this._showThoughtBubble(text);
+  }
+
+  onListening() {
+    this._clearStateClasses();
+    this._setFace('listening');
+    this._hideBubble();
+    this._listenEl.classList.add('rbt-l-active');
+  }
+
+  onWaving() {
+    this._clearStateClasses();
+    this._wrap.classList.add('rbt-waving');
+    this._setFace('happy');
+  }
+
+  onNodding() {
+    this._clearStateClasses();
+    this._wrap.classList.add('rbt-nodding');
+    this._setFace('happy');
+  }
+
+  onShaking() {
+    this._clearStateClasses();
+    this._wrap.classList.add('rbt-shaking');
+    this._setFace('neutral');
+  }
+
+  /* ── Remove all state classes from wrapper ── */
+  _clearStateClasses() {
+    this._listenEl.classList.remove('rbt-l-active');
+    this._wrap.classList.remove('rbt-waving','rbt-nodding','rbt-shaking');
+    this._stopMouth();
+  }
+
+  /* ─────────────────────────────────────────
+     FACE / EXPRESSION SYSTEM
+     ───────────────────────────────────────── */
+  _setFace(expr) {
+    const p = this._o.primaryColor;
+    const faces = {
+      happy:    { lx:34, ly:48, rx:66, ry:48, mouth:'M 36 67 Q 50 75 64 67' },
+      speaking: { lx:34, ly:48, rx:66, ry:48, mouth:'M 36 67 Q 50 75 64 67' },
+      thinking: { lx:31, ly:44, rx:63, ry:44, mouth:'M 38 69 Q 50 67 62 69' },
+      listening:{ lx:34, ly:48, rx:66, ry:48, mouth:'M 38 69 Q 50 67 62 69' },
+      neutral:  { lx:34, ly:48, rx:66, ry:48, mouth:'M 38 68 Q 50 68 62 68' },
+      surprised:{ lx:34, ly:46, rx:66, ry:46, mouth:'M 42 65 Q 50 76 58 65' },
+    };
+    const f = faces[expr] || faces.happy;
+
+    // Smoothly animate pupils toward target
+    this._animatePupilTo(this._pupils[0], f.lx, f.ly);
+    this._animatePupilTo(this._pupils[1], f.rx, f.ry);
+
+    // Update mouth path
+    if (this._mouthPath) {
+      this._mouthPath.setAttribute('d', f.mouth);
+    }
+
+    // Update shine position to follow pupil
+    const shL = this._svgEl.getElementById('rbt-shine-l');
+    const shR = this._svgEl.getElementById('rbt-shine-r');
+    if (shL) { shL.setAttribute('cx', f.lx+3); shL.setAttribute('cy', f.ly-3); }
+    if (shR) { shR.setAttribute('cx', f.rx+3); shR.setAttribute('cy', f.ry-3); }
+  }
+
+  _animatePupilTo(pupilObj, tx, ty) {
+    if (!pupilObj.el) return;
+    const steps = 12, ms = 20;
+    const sx = parseFloat(pupilObj.el.getAttribute('cx'));
+    const sy = parseFloat(pupilObj.el.getAttribute('cy'));
+    let i = 0;
+    clearInterval(pupilObj._timer);
+    pupilObj._timer = setInterval(() => {
+      i++;
+      const t = i / steps;
+      const ease = t < .5 ? 2*t*t : -1+(4-2*t)*t;
+      pupilObj.el.setAttribute('cx', sx + (tx-sx)*ease);
+      pupilObj.el.setAttribute('cy', sy + (ty-sy)*ease);
+      if (i >= steps) clearInterval(pupilObj._timer);
+    }, ms);
+  }
+
+  /* ─────────────────────────────────────────
+     MOUTH ANIMATION (speaking)
+     ───────────────────────────────────────── */
+  _animateMouth() {
+    if (this._mouthTimer) return;
+    let open = false;
+    this._mouthTimer = setInterval(() => {
+      if (!this._mouthPath) return;
+      open = !open;
+      this._mouthPath.setAttribute('d',
+        open ? 'M 37 65 Q 50 77 63 65' : 'M 36 67 Q 50 75 64 67'
+      );
+    }, 240);
+  }
+
+  _stopMouth() {
+    if (this._mouthTimer) { clearInterval(this._mouthTimer); this._mouthTimer = null; }
+    if (this._mouthPath) this._mouthPath.setAttribute('d', 'M 36 67 Q 50 75 64 67');
+  }
+
+  /* ─────────────────────────────────────────
+     BLINKING
+     ───────────────────────────────────────── */
+  _startBlink() {
+    const blink = () => {
+      const lidL = this._svgEl?.getElementById('rbt-lid-l');
+      const lidR = this._svgEl?.getElementById('rbt-lid-r');
+      if (!lidL || !lidR) return;
+      const close = () => { lidL.style.transform=lidR.style.transform='scaleY(1)'; };
+      const open  = () => { lidL.style.transform=lidR.style.transform='scaleY(0)'; };
+      close();
+      setTimeout(open, 110);
+    };
+    const schedule = () => {
+      const delay = 2500 + Math.random() * 3500;
+      this._blinkTimer = setTimeout(() => { blink(); schedule(); }, delay);
+    };
+    schedule();
+  }
+
+  /* ─────────────────────────────────────────
+     PUPIL MOUSE TRACKING
+     ───────────────────────────────────────── */
+  _trackMouse() {
+    document.addEventListener('mousemove', e => {
+      if (!this._wrap || !this._svgEl) return;
+      const rect = this._svgEl.getBoundingClientRect();
+      const cx = rect.left + rect.width  / 2;
+      const cy = rect.top  + rect.height / 2;
+      const dx = (e.clientX - cx) / window.innerWidth;
+      const dy = (e.clientY - cy) / window.innerHeight;
+      const maxOff = 3.5;
+
+      this._pupils.forEach(p => {
+        if (!p.el) return;
+        p.el.setAttribute('cx', p.hx + dx * maxOff);
+        p.el.setAttribute('cy', p.hy + dy * maxOff);
+      });
+
+      // Update shine too
+      const shL = this._svgEl.getElementById('rbt-shine-l');
+      const shR = this._svgEl.getElementById('rbt-shine-r');
+      if (shL) { shL.setAttribute('cx', 37 + dx*maxOff); shL.setAttribute('cy', 45 + dy*maxOff); }
+      if (shR) { shR.setAttribute('cx', 69 + dx*maxOff); shR.setAttribute('cy', 45 + dy*maxOff); }
+    });
+  }
+
+  /* ─────────────────────────────────────────
+     BUBBLE SYSTEM
+     ───────────────────────────────────────── */
+  _showSpeechBubble(text) {
+    this._bubble.classList.remove('rbt-thought');
+    this._bubble.innerHTML = '';
+    this._bubble.classList.add('rbt-b-visible');
+    this._positionBubble();
+    this._typewriter(text);
+  }
+
+  _showThoughtBubble(text) {
+    this._bubble.classList.add('rbt-thought');
+    this._bubble.innerHTML = `<div class="rbt-think-dots"><span></span><span></span><span></span></div>`;
+    this._bubble.classList.add('rbt-b-visible');
+    this._positionBubble();
+    // Reveal text after dots animate
+    setTimeout(() => {
+      const dots = this._bubble.querySelector('.rbt-think-dots');
+      if (dots) dots.remove();
+      this._typewriter(text);
+    }, 900);
+  }
+
+  _hideBubble() {
+    this._bubble.classList.remove('rbt-b-visible','rbt-thought');
+  }
+
+  /** Typewriter effect for bubble text */
+  _typewriter(text, msPerChar = 22) {
+    const span = document.createElement('span');
+    this._bubble.appendChild(span);
+    let i = 0;
+    const tick = () => {
+      if (i <= text.length) {
+        span.textContent = text.slice(0, i++);
+        setTimeout(tick, msPerChar);
+      }
+    };
+    tick();
+  }
+
+  /** Keep bubble within viewport horizontally */
+  _positionBubble() {
+    if (!this._wrap) return;
+    const wr    = this._wrap.getBoundingClientRect();
+    const bw    = 240;
+    const vw    = window.innerWidth;
+    // Default: centered above robot
+    let left = -(bw/2 - 56); // center relative to wrap
+    // Clamp so bubble doesn't bleed off screen
+    const absLeft = wr.left + 56 + left;
+    if (absLeft < 8)       left += (8 - absLeft);
+    if (absLeft+bw > vw-8) left -= (absLeft+bw - (vw-8));
+    this._bubble.style.left = left + 'px';
+
+    // If near top of screen, show bubble below instead
+    if (wr.top < 160) {
+      this._bubble.style.bottom   = 'auto';
+      this._bubble.style.top      = '135px';
+      this._bubble.style.setProperty('--tail-top', '0');
+    } else {
+      this._bubble.style.top    = 'auto';
+      this._bubble.style.bottom = '135px';
+    }
+  }
+
+  /* ─────────────────────────────────────────
+     HIGHLIGHT OVERLAY
+     ───────────────────────────────────────── */
+  showHighlight(el) {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const pad = 8;
+    const s = this._hlBox.style;
+    s.left   = (r.left   - pad) + 'px';
+    s.top    = (r.top    - pad) + 'px';
+    s.width  = (r.width  + pad*2) + 'px';
+    s.height = (r.height + pad*2) + 'px';
+    this._hlBox.classList.add('rbt-hl-visible');
+  }
+
+  hideHighlight() {
+    this._hlBox.classList.remove('rbt-hl-visible');
+  }
+
+  /* ─────────────────────────────────────────
+     POSITIONING
+     ───────────────────────────────────────── */
+  /** Move robot to absolute (x, y) screen coordinates. Returns Promise. */
+  moveTo(x, y, ms = 550) {
+    return new Promise(resolve => {
+      this._wrap.style.transition = `left ${ms}ms cubic-bezier(.4,0,.2,1), top ${ms}ms cubic-bezier(.4,0,.2,1)`;
+      this._wrap.style.left = x + 'px';
+      this._wrap.style.top  = y + 'px';
+      this._x = x; this._y = y;
+      setTimeout(resolve, ms);
+    });
+  }
+
+  /** Scroll element into view then reposition highlight if active */
+  updateHighlightForScroll() {
+    if (this._hlBox.classList.contains('rbt-hl-visible')) {
+      // Refresh on next frame after scroll settles
+      requestAnimationFrame(() => {
+        // The caller should re-call showHighlight(el) after scrolling
+      });
+    }
+  }
+
+  getPosition() { return { x: this._x, y: this._y }; }
+
+  /* ─────────────────────────────────────────
+     DRAGGABLE
+     ───────────────────────────────────────── */
+  _enableDrag() {
+    let ox=0, oy=0, dragging=false;
+    const onDown = e => {
+      dragging = true;
+      const r = this._wrap.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      ox = cx - r.left; oy = cy - r.top;
+      this._wrap.style.transition = 'none';
+      e.preventDefault();
+    };
+    const onMove = e => {
+      if (!dragging) return;
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      this._x = cx - ox; this._y = cy - oy;
+      this._wrap.style.left = this._x + 'px';
+      this._wrap.style.top  = this._y + 'px';
+    };
+    const onUp = () => { dragging = false; };
+    this._svgEl.addEventListener('mousedown', onDown);
+    this._svgEl.addEventListener('touchstart', onDown, { passive: false });
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('touchmove',  onMove, { passive: false });
+    document.addEventListener('mouseup',    onUp);
+    document.addEventListener('touchend',   onUp);
+  }
+
+  show() { this._wrap.style.display = ''; }
+  hide() { this._wrap.style.display = 'none'; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   CLASS 3: Robot  (Public API)
+   Chainable facade — wires RobotBehavior ↔ RobotRenderer.
+   All public methods return `this` for chaining.
+   ══════════════════════════════════════════════════════════════════ */
+class Robot {
+  /**
+   * @param {Object} opts  - Passed through to RobotRenderer
+   * @example
+   *   const robot = new Robot({ name: 'Aria', primaryColor: '#E91E63' });
+   */
+  constructor(opts = {}) {
+    this.behavior = new RobotBehavior();
+    this.renderer = new RobotRenderer(opts);
+    this._chain   = Promise.resolve();
+    this._wire();
+  }
+
+  /* ── Wire behavior events → renderer reactions ── */
+  _wire() {
+    this.behavior.addEventListener('rbt:state', e => {
+      const { state, text } = e.detail;
+      switch (state) {
+        case 'idle':      this.renderer.onIdle();          break;
+        case 'speaking':  this.renderer.onSpeaking(text);  break;
+        case 'thinking':  this.renderer.onThinking(text);  break;
+        case 'listening': this.renderer.onListening();     break;
+        case 'waving':    this.renderer.onWaving();        break;
+        case 'nodding':   this.renderer.onNodding();       break;
+        case 'shaking':   this.renderer.onShaking();       break;
+      }
+    });
+  }
+
+  /* ─────────────────────────────────────────
+     SETUP
+     ───────────────────────────────────────── */
+
+  /** Mount robot into a container (default: document.body). */
+  mount(container = document.body) {
+    this.renderer.mount(container);
+    return this;
+  }
+
+  /* ─────────────────────────────────────────
+     CHAINABLE PUBLIC API
+     Every method appends to this._chain.
+     ───────────────────────────────────────── */
+
+  /**
+   * Move robot near a position.
+   * @param {string|HTMLElement|{x,y}} position
+   *   Named: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'center'
+   *   Element: positions robot adjacent to the element
+   *   Object: {x, y} screen coordinates
+   */
+  moveTo(position) {
+    this._chain = this._chain.then(async () => {
+      const {x, y} = await this._resolvePosition(position);
+      return this.renderer.moveTo(x, y);
+    });
+    return this;
+  }
+
+  /**
+   * Highlight a DOM element with a glowing border.
+   * @param {string|HTMLElement} target - CSS selector or element
+   */
+  highlight(target) {
+    this._chain = this._chain.then(async () => {
+      const el = typeof target === 'string' ? document.querySelector(target) : target;
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      await new Promise(r => setTimeout(r, 600)); // wait for scroll
+      this.renderer.showHighlight(el);
+    });
+    return this;
+  }
+
+  /** Remove highlight overlay. */
+  clearHighlight() {
+    this._chain = this._chain.then(() => this.renderer.hideHighlight());
+    return this;
+  }
+
+  /**
+   * Display a speech bubble with text.
+   * @param {string} text
+   * @param {Object} opts  - { duration: ms }
+   */
+  speak(text, opts = {}) {
+    this._chain = this._chain.then(() => this.behavior.speak(text, opts.duration));
+    return this;
+  }
+
+  /**
+   * Display a thought bubble (thinking gesture).
+   * @param {string} text
+   * @param {Object} opts  - { duration: ms }
+   */
+  think(text, opts = {}) {
+    this._chain = this._chain.then(() => this.behavior.think(text, opts.duration));
+    return this;
+  }
+
+  /**
+   * Enter listening state (shows sound-wave rings).
+   * @param {number} ms - How long to listen
+   */
+  listen(ms) {
+    this._chain = this._chain.then(() => this.behavior.listen(ms));
+    return this;
+  }
+
+  /** Wave hello/goodbye. */
+  wave() {
+    this._chain = this._chain.then(() => this.behavior.wave());
+    return this;
+  }
+
+  /** Nod yes. */
+  nod() {
+    this._chain = this._chain.then(() => this.behavior.nod());
+    return this;
+  }
+
+  /** Shake no. */
+  shake() {
+    this._chain = this._chain.then(() => this.behavior.shake());
+    return this;
+  }
+
+  /**
+   * Pause the queue.
+   * @param {number} ms
+   */
+  wait(ms) {
+    this._chain = this._chain.then(() => this.behavior.wait(ms));
+    return this;
+  }
+
+  /**
+   * Run a callback inside the queue (sync or async).
+   * @param {Function} fn
+   */
+  then(fn) {
+    this._chain = this._chain.then(fn);
+    return this;
+  }
+
+  /**
+   * Stop everything and return to idle.
+   */
+  stop() {
+    this.behavior.stop();
+    this.renderer.onIdle();
+    this._chain = Promise.resolve();
+    return this;
+  }
+
+  show() { this._chain = this._chain.then(() => this.renderer.show()); return this; }
+  hide() { this._chain = this._chain.then(() => this.renderer.hide()); return this; }
+
+  /**
+   * Run a scripted tour from a list of step objects.
+   * Supported step keys: moveTo, highlight, clearHighlight, speak, think, listen, wave, nod, shake, wait
+   * @param {Array<Object>} steps
+   * @example
+   *   robot.tour([
+   *     { moveTo: '#hero', highlight: '#hero h1', speak: 'This is your hero section.' },
+   *     { clearHighlight: true, moveTo: 'bottom-right', wait: 500 },
+   *   ]);
+   */
+  tour(steps) {
+    steps.forEach(step => {
+      if (step.moveTo)         this.moveTo(step.moveTo);
+      if (step.highlight)      this.highlight(step.highlight);
+      if (step.speak)          this.speak(step.speak, { duration: step.duration });
+      if (step.think)          this.think(step.think, { duration: step.duration });
+      if (step.listen !== undefined) this.listen(step.listen);
+      if (step.wave)           this.wave();
+      if (step.nod)            this.nod();
+      if (step.shake)          this.shake();
+      if (step.wait)           this.wait(step.wait);
+      if (step.clearHighlight) this.clearHighlight();
+    });
+    return this;
+  }
+
+  /* ─────────────────────────────────────────
+     INTERNAL: position resolver
+     ───────────────────────────────────────── */
+  async _resolvePosition(pos) {
+    const RW = 112, RH = 158; // robot wrap dimensions (incl. nametag)
+    const VW = window.innerWidth, VH = window.innerHeight;
+    const PAD = 24;
+
+    if (typeof pos === 'string' && !pos.startsWith('#') && !pos.startsWith('.')) {
+      // Named corner
+      const map = {
+        'bottom-right': { x: VW - RW - PAD,       y: VH - RH - PAD       },
+        'bottom-left':  { x: PAD,                  y: VH - RH - PAD       },
+        'top-right':    { x: VW - RW - PAD,        y: PAD + 60            },
+        'top-left':     { x: PAD,                  y: PAD + 60            },
+        'center':       { x: (VW - RW) / 2,        y: (VH - RH) / 2      },
+        'bottom-center':{ x: (VW - RW) / 2,        y: VH - RH - PAD      },
+      };
+      return map[pos] ?? map['bottom-right'];
+    }
+
+    // CSS selector or HTMLElement
+    const el = typeof pos === 'string' ? document.querySelector(pos) : pos;
+    if (el instanceof HTMLElement) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      await new Promise(r => setTimeout(r, 680));
+      const r = el.getBoundingClientRect();
+      // Prefer right side, fall back to left
+      let x = r.right + 16;
+      let y = r.top + r.height / 2 - RH / 2;
+      if (x + RW > VW - 8) x = r.left - RW - 16;
+      // Clamp
+      x = Math.max(8, Math.min(x, VW - RW - 8));
+      y = Math.max(8, Math.min(y, VH - RH - 8));
+      return { x, y };
+    }
+
+    // Raw {x, y}
+    return pos;
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════════
+   DEMO INITIALIZATION
+   Shows how to use the Robot API — completely decoupled from the
+   classes above. Swap the Robot instance, change the tour, etc.
+   ══════════════════════════════════════════════════════════════════ */
+
+const robot = new Robot({
+  name:         'Alex',
+  primaryColor: '#8B00D4',
+  accentColor:  '#00AA55',
+  bodyColor:    '#EDE6FF',
+});
+
+robot.mount();
+
+// Position off-screen initially, then appear
+robot.moveTo({ x: window.innerWidth / 2 - 56, y: -200 })
+  .then(() => { robot.renderer.moveTo(window.innerWidth / 2 - 56, window.innerHeight - 200, 800); })
+  .wait(900)
+  .wave()
+  .speak("Hi there! 👋 I'm Alex, your DSRep sales guide. Click the purple button below to let me give you a quick tour!", { duration: 5000 });
+
+// ── Tour script ──
+const tourSteps = [
+  {
+    moveTo:    '#page-nav',
+    highlight: '#page-nav',
+    speak:     "Welcome! This is your navigation bar. Visitors can jump directly to features, pricing, or book a demo from here.",
+    duration:  5000,
+  },
+  {
+    clearHighlight: true,
+    moveTo:    '#hero',
+    highlight: '#hero h1',
+    speak:     "Your hero headline — the very first thing customers see. Clear, bold, and benefit-driven.",
+    duration:  4500,
+  },
+  {
+    clearHighlight: true,
+    think:     "Let me show you something really important...",
+  },
+  {
+    moveTo:    '.hero-stats',
+    highlight: '.hero-stats',
+    speak:     "These proof stats build instant trust: 3.4× ROI, 68% query resolution, 24/7 uptime. Numbers matter!",
+    duration:  5500,
+  },
+  {
+    clearHighlight: true,
+    moveTo:    '#features',
+    highlight: '#features',
+    speak:     "Here's the features section — three core selling points, each with an icon and concise description.",
+    duration:  4500,
+  },
+  {
+    highlight: '.feat-card:first-child',
+    nod:       true,
+    speak:     "AI Sales Agent — this is your flagship feature. Lead with the boldest claim.",
+    duration:  4000,
+  },
+  {
+    clearHighlight: true,
+    moveTo:    '#pricing',
+    highlight: '.price-card.featured',
+    speak:     "The Growth plan is highlighted as 'Most Popular' — this anchors customer decisions and drives upsells.",
+    duration:  5000,
+  },
+  {
+    highlight: '.price-feats',
+    speak:     "Bullet features with checkmarks build confidence. Visitors scan these before reading anything else.",
+    duration:  4000,
+  },
+  {
+    clearHighlight: true,
+    moveTo:    '#cta',
+    highlight: '#cta',
+    speak:     "Finally — a strong CTA section. Dark background, clear headline, two CTAs. Always close strong!",
+    duration:  4500,
+  },
+  {
+    clearHighlight: true,
+    moveTo:    'bottom-right',
+    wave:      true,
+    speak:     "That's the tour! Any questions? Click 'Start Robot Tour' again to replay, or drag me anywhere on the page. 🎉",
+    duration:  5500,
+  },
+];
+
+document.getElementById('tour-btn').addEventListener('click', function() {
+  robot.stop();  // clear any running sequence
+  this.classList.add('hidden');
+  robot.tour(tourSteps).then(() => {
+    document.getElementById('tour-btn').classList.remove('hidden');
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIS Robot Face — Nebula Display Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#040508;--panel:#060810;--border:#0e1020;--border-hi:#181c38;
+  --text:#3a4868;--text-hi:#6080b8;--text-br:#90a8d8;
+  --btn:#070a14;--btn-hov:#0c1020;
+  --a-border:#1a3060;--a-glow:rgba(20,60,160,.2);
+  --hue:215;
+}
+body{background:var(--bg);color:var(--text-hi);font-family:'Share Tech Mono',monospace;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  padding:20px 14px 40px;gap:14px;overflow-x:hidden}
+
+/* ── header ── */
+.hdr{width:100%;max-width:900px;display:flex;justify-content:space-between;
+  align-items:baseline;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.hdr-title{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;
+  letter-spacing:.3em;color:var(--text)}
+.hdr-sub{font-size:9px;letter-spacing:.2em;color:#1a2040}
+
+/* ── shell ── */
+.shell{width:100%;max-width:900px;display:flex;flex-direction:column;gap:12px}
+
+/* ── face ── */
+.face-wrap{background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;padding:16px;position:relative;overflow:hidden}
+.face-wrap::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(4,6,20,.25) 3px,rgba(4,6,20,.25) 4px);
+  pointer-events:none;z-index:1}
+.face-bezel{border-radius:8px;border:1px solid #0a0c1c;
+  position:relative;overflow:hidden;background:#020308;
+  display:flex;align-items:center;justify-content:center}
+canvas{display:block;border-radius:6px}
+
+/* scan line */
+.scan{position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(60,140,255,.07) 40%,rgba(60,140,255,.12) 50%,rgba(60,140,255,.07) 60%,transparent);
+  top:0;animation:scanA 5s linear infinite;pointer-events:none;z-index:2}
+@keyframes scanA{0%{top:0;opacity:.9}95%{opacity:.4}100%{top:100%;opacity:0}}
+
+/* vignette */
+.vig{position:absolute;inset:0;border-radius:8px;
+  background:radial-gradient(ellipse 85% 85% at 50% 50%,transparent 55%,rgba(2,3,10,.85) 100%);
+  pointer-events:none;z-index:3}
+
+/* dome reflection */
+.dome-ref{position:absolute;inset:0;border-radius:8px;
+  background:radial-gradient(ellipse 60% 35% at 35% 18%,rgba(80,140,255,.04) 0%,transparent 70%);
+  pointer-events:none;z-index:4}
+
+/* status */
+.status{display:flex;align-items:center;gap:8px;padding-top:10px;
+  border-top:1px solid var(--border);margin-top:10px}
+.sdot{width:5px;height:5px;border-radius:50%;background:hsl(var(--hue),75%,50%);
+  animation:blink 2s ease-in-out infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.stext{font-size:10px;letter-spacing:.18em;color:var(--text);flex:1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smode{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;
+  letter-spacing:.12em;color:hsl(var(--hue),70%,60%)}
+.sfps{font-size:9px;color:#141828;letter-spacing:.08em}
+
+/* ── grid ── */
+.ctrl-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:580px){.ctrl-row{grid-template-columns:1fr}}
+.ctrl-row.tri{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:700px){.ctrl-row.tri{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.ctrl-row.tri{grid-template-columns:1fr}}
+
+.panel{background:var(--panel);border:1px solid var(--border);
+  border-radius:8px;padding:13px}
+.panel.wide{grid-column:1/-1}
+
+.plabel{font-size:8px;letter-spacing:.32em;color:#161c30;text-transform:uppercase;
+  margin-bottom:11px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+
+/* ── mode buttons ── */
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:5px}
+.mbtn{background:var(--btn);border:1px solid var(--border);border-radius:5px;
+  padding:8px 4px 6px;cursor:pointer;text-align:center;
+  transition:background .12s,border-color .12s;display:flex;flex-direction:column;
+  align-items:center;gap:3px}
+.mbtn:hover{background:var(--btn-hov);border-color:var(--border-hi)}
+.mbtn.active{background:var(--a-glow);border-color:var(--a-border);
+  box-shadow:0 0 10px rgba(20,60,160,.12) inset}
+.mbtn .ico{font-size:14px;line-height:1}
+.mbtn .lbl{font-size:8px;letter-spacing:.12em;color:var(--text);text-transform:uppercase}
+.mbtn.active .lbl{color:var(--text-br)}
+
+/* ── sliders ── */
+.srow{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.srow:last-child{margin-bottom:0}
+.slabel{font-size:9px;letter-spacing:.1em;color:var(--text);min-width:65px}
+.sval{font-size:9px;color:var(--text-hi);min-width:34px;text-align:right}
+input[type=range]{appearance:none; -webkit-appearance:none;flex:1;height:2px;background:var(--border-hi);border-radius:1px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;
+  width:12px;height:12px;border-radius:50%;cursor:pointer;border:none;
+  background:hsl(var(--hue),70%,55%);transition:background .2s}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;
+  cursor:pointer;border:none;background:hsl(var(--hue),70%,55%)}
+
+/* ── color swatches ── */
+.swatches{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.sw{width:26px;height:26px;border-radius:4px;cursor:pointer;
+  border:2px solid transparent;transition:all .12s}
+.sw:hover{transform:scale(1.1)}
+.sw.active{border-color:#fff;box-shadow:0 0 7px rgba(255,255,255,.25)}
+
+/* ── toggles ── */
+.trow{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.trow:last-child{margin-bottom:0}
+.tlabel{font-size:9px;letter-spacing:.1em;color:var(--text)}
+.tog{width:32px;height:16px;background:var(--border-hi);border-radius:8px;
+  cursor:pointer;position:relative;transition:background .18s;flex-shrink:0}
+.tog.on{background:hsl(var(--hue),70%,35%)}
+.tog::after{content:'';position:absolute;width:10px;height:10px;background:#fff;
+  border-radius:50%;top:3px;left:3px;transition:left .18s}
+.tog.on::after{left:19px}
+
+/* ── speed pills ── */
+.pills{display:flex;gap:5px;margin-top:5px}
+.pill{flex:1;padding:5px;background:var(--btn);border:1px solid var(--border);
+  border-radius:4px;cursor:pointer;font-family:'Share Tech Mono',monospace;
+  font-size:8px;letter-spacing:.08em;color:var(--text);text-align:center;transition:all .12s}
+.pill:hover{border-color:var(--border-hi)}
+.pill.active{background:var(--a-glow);border-color:var(--a-border);color:var(--text-br)}
+
+/* ── plugin panel ── */
+.plugin-box{background:#030508;border:1px solid var(--border);border-radius:5px;
+  padding:10px;font-size:10px;color:#2a3450;line-height:1.6;
+  font-family:'Share Tech Mono',monospace;max-height:120px;overflow-y:auto}
+pre{white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <span class="hdr-title">ROBOT — NEBULA FACE DISPLAY</span>
+  <span class="hdr-sub">JUPITER 2 · ROBINSON COLONY · 2046</span>
+</div>
+
+<div class="shell">
+
+  <!-- ── FACE ── -->
+  <div class="face-wrap">
+    <div class="face-bezel" id="faceBezel">
+      <div class="scan" id="scanEl"></div>
+      <canvas id="fc"></canvas>
+      <div class="vig"></div>
+      <div class="dome-ref"></div>
+    </div>
+    <div class="status">
+      <div class="sdot" id="sdot"></div>
+      <span class="stext" id="stext">INITIALIZING NEBULA FIELD...</span>
+      <span class="smode" id="smode">NEBULA</span>
+      <span class="sfps" id="sfps">-- FPS</span>
+    </div>
+  </div>
+
+  <!-- ── MODES ── -->
+  <div class="panel">
+    <div class="plabel">ANIMATION MODE</div>
+    <div class="mode-grid" id="modeGrid"></div>
+  </div>
+
+  <!-- ── ROW 1 ── -->
+  <div class="ctrl-row tri">
+
+    <!-- Canvas size -->
+    <div class="panel">
+      <div class="plabel">DISPLAY SIZE</div>
+      <div class="srow">
+        <span class="slabel">WIDTH</span>
+        <input type="range" id="sW" min="200" max="860" value="560" step="10">
+        <span class="sval" id="sWv">560</span>
+      </div>
+      <div class="srow">
+        <span class="slabel">HEIGHT</span>
+        <input type="range" id="sH" min="120" max="500" value="300" step="10">
+        <span class="sval" id="sHv">300</span>
+      </div>
+      <div class="srow">
+        <span class="slabel">ASPECT LOCK</span>
+        <input type="range" id="sAR" min="1" max="3" value="1.87" step="0.01" style="flex:1">
+        <span class="sval" id="sARv">1.87</span>
+      </div>
+    </div>
+
+    <!-- Density -->
+    <div class="panel">
+      <div class="plabel">ELEMENT DENSITY</div>
+      <div class="srow">
+        <span class="slabel">PARTICLES</span>
+        <input type="range" id="dPart" min="20" max="400" value="120" step="10">
+        <span class="sval" id="dPartv">120</span>
+      </div>
+      <div class="srow">
+        <span class="slabel">NEBULA BLOBS</span>
+        <input type="range" id="dNeb" min="2" max="20" value="6" step="1">
+        <span class="sval" id="dNebv">6</span>
+      </div>
+      <div class="srow">
+        <span class="slabel">GEO SHAPES</span>
+        <input type="range" id="dGeo" min="0" max="12" value="3" step="1">
+        <span class="sval" id="dGeov">3</span>
+      </div>
+    </div>
+
+    <!-- Speed -->
+    <div class="panel">
+      <div class="plabel">ANIMATION SPEED</div>
+      <div class="srow">
+        <span class="slabel">SPEED</span>
+        <input type="range" id="speed" min="5" max="300" value="50" step="5">
+        <span class="sval" id="speedv">1.0×</span>
+      </div>
+      <div class="pills" id="speedPills">
+        <button class="pill" data-s="15">0.3×</button>
+        <button class="pill active" data-s="50">1.0×</button>
+        <button class="pill" data-s="100">2.0×</button>
+        <button class="pill" data-s="180">3.5×</button>
+        <button class="pill" data-s="280">MAX</button>
+      </div>
+      <div class="srow" style="margin-top:10px">
+        <span class="slabel">NEBULA DRIFT</span>
+        <input type="range" id="nebDrift" min="1" max="100" value="30" step="1">
+        <span class="sval" id="nebDriftv">0.30</span>
+      </div>
+      <div class="srow">
+        <span class="slabel">PARTICLE VEL</span>
+        <input type="range" id="partVel" min="1" max="100" value="25" step="1">
+        <span class="sval" id="partVelv">0.25</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ROW 2 ── -->
+  <div class="ctrl-row">
+
+    <!-- Color -->
+    <div class="panel">
+      <div class="plabel">COLOR PROFILE</div>
+      <div class="swatches" id="swatches"></div>
+      <div class="srow">
+        <span class="slabel">HUE SHIFT</span>
+        <input type="range" id="hueShift" min="-90" max="90" value="0" step="1">
+        <span class="sval" id="hueShiftv">0°</span>
+      </div>
+      <div class="srow">
+        <span class="slabel">SATURATION</span>
+        <input type="range" id="satS" min="0" max="100" value="85" step="1">
+        <span class="sval" id="satSv">85%</span>
+      </div>
+      <div class="srow">
+        <span class="slabel">INTENSITY</span>
+        <input type="range" id="intS" min="10" max="100" value="70" step="1">
+        <span class="sval" id="intSv">70%</span>
+      </div>
+      <div class="srow">
+        <span class="slabel">BLOOM SIZE</span>
+        <input type="range" id="bloomS" min="0" max="40" value="18" step="1">
+        <span class="sval" id="bloomSv">18</span>
+      </div>
+    </div>
+
+    <!-- Overlay effects -->
+    <div class="panel">
+      <div class="plabel">OVERLAY EFFECTS</div>
+      <div class="trow"><span class="tlabel">SCANLINE</span><div class="tog on" id="tScan" onclick="togFx('scan')"></div></div>
+      <div class="trow"><span class="tlabel">VIGNETTE</span><div class="tog on" id="tVig" onclick="togFx('vig')"></div></div>
+      <div class="trow"><span class="tlabel">DOME REFLECTION</span><div class="tog on" id="tDome" onclick="togFx('dome')"></div></div>
+      <div class="trow"><span class="tlabel">CRT PHOSPHOR LINES</span><div class="tog" id="tCrt" onclick="togFx('crt')"></div></div>
+      <div class="trow"><span class="tlabel">CHROMATIC ABERRATION</span><div class="tog" id="tChrom" onclick="togFx('chrom')"></div></div>
+      <div class="trow"><span class="tlabel">FILM GRAIN</span><div class="tog" id="tGrain" onclick="togFx('grain')"></div></div>
+      <div class="trow"><span class="tlabel">EDGE FLICKER</span><div class="tog on" id="tFlicker" onclick="togFx('flicker')"></div></div>
+      <div class="trow"><span class="tlabel">PARTICLES VISIBLE</span><div class="tog on" id="tPart" onclick="togFx('particles')"></div></div>
+      <div class="trow"><span class="tlabel">GEOMETRY VISIBLE</span><div class="tog on" id="tGeo" onclick="togFx('geometry')"></div></div>
+      <div class="trow"><span class="tlabel">NEBULA VISIBLE</span><div class="tog on" id="tNeb" onclick="togFx('nebula')"></div></div>
+    </div>
+  </div>
+
+  <!-- ── PLUGIN ── -->
+  <div class="panel wide">
+    <div class="plabel">PLUGIN ARCHITECTURE — ADD YOUR OWN ANIMATIONS</div>
+    <div class="plugin-box"><pre id="pluginDoc"></pre></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     ANIMATION PLUGIN SYSTEM
+     Register animations: window.RobotFace.register(id, config)
+     Each animation receives a DrawContext each frame.
+═══════════════════════════════════════════════════════════════════ -->
+<script>
+// ──────────────────────────────────────────────────────────────────────────
+//  GLOBALS & STATE
+// ──────────────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('fc');
+const ctx = canvas.getContext('2d');
+
+const STATE = {
+  w: 560, h: 300,
+  mode: 'nebula',
+  hueBase: 215, hueShift: 0, sat: 85, intensity: 70, bloom: 18,
+  speed: 1.0, nebDrift: 0.30, partVel: 0.25,
+  nParticles: 120, nNebula: 6, nGeo: 3,
+  fx: { scan:true, vig:true, dome:true, crt:false, chrom:false,
+        grain:false, flicker:true, particles:true, geometry:true, nebula:true },
+};
+
+let T = 0; // global time accumulator
+let fpsCount = 0, fpsLast = performance.now();
+
+// ──────────────────────────────────────────────────────────────────────────
+//  PARTICLE POOL
+// ──────────────────────────────────────────────────────────────────────────
+class Particle {
+  constructor(w,h){ this.reset(w,h,true) }
+  reset(w,h,init=false){
+    this.x = Math.random()*w; this.y = Math.random()*h;
+    this.size = Math.random()*2.4+0.4;
+    this.vx = (Math.random()-.5)*0.4; this.vy = (Math.random()-.5)*0.4;
+    this.life = init ? Math.random() : 0;
+    this.maxLife = 0.6 + Math.random()*0.4;
+    this.twinkle = Math.random()*Math.PI*2;
+    this.twinkleSpeed = 0.03 + Math.random()*0.05;
+  }
+}
+
+class ParticlePool {
+  constructor(){ this.pool=[]; this.count=0 }
+  resize(n, w, h){
+    while(this.pool.length < n) this.pool.push(new Particle(w,h));
+    this.count = n;
+  }
+  update(dt, velScale, w, h){
+    for(let i=0;i<this.count;i++){
+      const p = this.pool[i];
+      p.x += p.vx * velScale * dt * 60;
+      p.y += p.vy * velScale * dt * 60;
+      p.life += dt * 0.3;
+      p.twinkle += p.twinkleSpeed;
+      if(p.life > p.maxLife || p.x<0||p.x>w||p.y<0||p.y>h) p.reset(w,h);
+    }
+  }
+  draw(ctx, hue, sat, intensity, bloom){
+    for(let i=0;i<this.count;i++){
+      const p = this.pool[i];
+      const lifeAlpha = Math.sin(p.life / p.maxLife * Math.PI);
+      const twinkle = Math.sin(p.twinkle)*0.3+0.7;
+      const alpha = lifeAlpha * twinkle;
+      const l = 55 + intensity*0.35;
+      ctx.save();
+      ctx.globalAlpha = alpha*0.9;
+      if(bloom > 0){
+        const g = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.size*bloom*0.35);
+        g.addColorStop(0, `hsla(${hue},${sat}%,${l}%,0.5)`);
+        g.addColorStop(1, `hsla(${hue},${sat}%,${l}%,0)`);
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.size*bloom*0.35,0,Math.PI*2);
+        ctx.fillStyle=g; ctx.fill();
+      }
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fillStyle=`hsl(${hue},${sat}%,${l}%)`;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+//  NEBULA BLOB
+// ──────────────────────────────────────────────────────────────────────────
+class NebulaBlobPool {
+  constructor(){ this.blobs=[] }
+  resize(n, w, h){
+    while(this.blobs.length < n){
+      this.blobs.push({
+        x: Math.random()*w, y: Math.random()*h,
+        rx: 40+Math.random()*120, ry: 30+Math.random()*90,
+        angle: Math.random()*Math.PI*2,
+        vx: (Math.random()-.5)*0.08, vy: (Math.random()-.5)*0.06,
+        va: (Math.random()-.5)*0.004,
+        hueOffset: (Math.random()-.5)*30,
+        phase: Math.random()*Math.PI*2,
+        phaseSp: 0.003+Math.random()*0.007,
+        alpha: 0.06+Math.random()*0.12,
+      });
+    }
+    this.blobs.length = n;
+  }
+  update(dt, driftScale, w, h){
+    for(const b of this.blobs){
+      b.x += b.vx * driftScale * dt * 60;
+      b.y += b.vy * driftScale * dt * 60;
+      b.angle += b.va * driftScale * dt * 60;
+      b.phase += b.phaseSp * dt * 60;
+      if(b.x < -b.rx*2) b.x = w + b.rx;
+      if(b.x > w+b.rx*2) b.x = -b.rx;
+      if(b.y < -b.ry*2) b.y = h + b.ry;
+      if(b.y > h+b.ry*2) b.y = -b.ry;
+    }
+  }
+  draw(ctx, hue, sat, intensity, animMod){
+    for(const b of this.blobs){
+      const pulse = Math.sin(b.phase)*0.25+0.75;
+      const h2 = hue + b.hueOffset;
+      const l = 35 + intensity*0.25;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.angle);
+      const g = ctx.createRadialGradient(0,0,0, 0,0, b.rx);
+      g.addColorStop(0, `hsla(${h2},${sat}%,${l}%,${b.alpha*pulse*(animMod||1)})`);
+      g.addColorStop(0.5,`hsla(${h2},${sat}%,${l*0.7}%,${b.alpha*0.5*pulse*(animMod||1)})`);
+      g.addColorStop(1, `hsla(${h2},${sat}%,${l}%,0)`);
+      ctx.scale(1, b.ry/b.rx);
+      ctx.beginPath();
+      ctx.arc(0,0,b.rx,0,Math.PI*2);
+      ctx.fillStyle=g; ctx.fill();
+      ctx.restore();
+    }
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+//  GEOMETRY POOL
+// ──────────────────────────────────────────────────────────────────────────
+class GeoShape {
+  constructor(w,h){ this.init(w,h,true) }
+  init(w,h,first=false){
+    this.cx = w*0.1 + Math.random()*w*0.8;
+    this.cy = h*0.1 + Math.random()*h*0.8;
+    this.sides = [3,4,5,6][Math.floor(Math.random()*4)];
+    this.r = 20+Math.random()*55;
+    this.angle = Math.random()*Math.PI*2;
+    this.va = (Math.random()-.5)*0.008;
+    this.vx = (Math.random()-.5)*0.15;
+    this.vy = (Math.random()-.5)*0.12;
+    this.life = first ? Math.random() : 0;
+    this.maxLife = 0.5+Math.random()*0.5;
+    this.alpha = 0.1+Math.random()*0.25;
+    this.hOff = (Math.random()-.5)*40;
+    this.innerLines = Math.random()>0.5;
+  }
+}
+
+class GeoPool {
+  constructor(){ this.shapes=[] }
+  resize(n,w,h){
+    while(this.shapes.length<n) this.shapes.push(new GeoShape(w,h));
+    this.shapes.length=n;
+  }
+  update(dt,speed,w,h){
+    for(const s of this.shapes){
+      s.cx += s.vx*speed*dt*60; s.cy += s.vy*speed*dt*60;
+      s.angle += s.va*speed*dt*60;
+      s.life += dt*0.15;
+      if(s.life>s.maxLife||s.cx<-s.r*2||s.cx>w+s.r*2||s.cy<-s.r*2||s.cy>h+s.r*2) s.init(w,h);
+    }
+  }
+  draw(ctx,hue,sat,intensity,geoMult){
+    for(const s of this.shapes){
+      const a = Math.sin(s.life/s.maxLife*Math.PI)*(geoMult||1);
+      if(a<=0) continue;
+      const col = hue+s.hOff;
+      const l = 50+intensity*0.3;
+      ctx.save();
+      ctx.globalAlpha = s.alpha*a;
+      ctx.strokeStyle = `hsl(${col},${sat}%,${l}%)`;
+      ctx.lineWidth = 0.8;
+      // outer polygon
+      ctx.beginPath();
+      for(let i=0;i<s.sides;i++){
+        const ang = s.angle + i/s.sides*Math.PI*2;
+        const px = s.cx+Math.cos(ang)*s.r, py = s.cy+Math.sin(ang)*s.r;
+        i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+      }
+      ctx.closePath(); ctx.stroke();
+      // inner smaller polygon
+      if(s.innerLines){
+        const ir = s.r*0.5;
+        ctx.globalAlpha = s.alpha*a*0.5;
+        ctx.beginPath();
+        for(let i=0;i<s.sides;i++){
+          const ang = -s.angle + i/s.sides*Math.PI*2;
+          const px = s.cx+Math.cos(ang)*ir, py = s.cy+Math.sin(ang)*ir;
+          i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+        }
+        ctx.closePath(); ctx.stroke();
+        // spokes
+        ctx.globalAlpha = s.alpha*a*0.3;
+        ctx.lineWidth = 0.5;
+        for(let i=0;i<s.sides;i++){
+          const ang = s.angle + i/s.sides*Math.PI*2;
+          ctx.beginPath();
+          ctx.moveTo(s.cx+Math.cos(ang)*ir, s.cy+Math.sin(ang)*ir);
+          ctx.lineTo(s.cx+Math.cos(ang)*s.r, s.cy+Math.sin(ang)*s.r);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+  }
+}
+
+const particles = new ParticlePool();
+const nebulas   = new NebulaBlobPool();
+const geoPool   = new GeoPool();
+
+// ──────────────────────────────────────────────────────────────────────────
+//  PLUGIN / ANIMATION REGISTRY
+// ──────────────────────────────────────────────────────────────────────────
+// DrawContext passed to each animation each frame:
+// { ctx, W, H, T, dt, hue, sat, intensity, bloom, speed,
+//   particles(pool), nebulas(pool), geoPool }
+// Animation config:
+// { id, label, icon, description,
+//   status,      // string shown in status bar
+//   hueOverride, // (ctx,T)=>hue | null
+//   draw,        // (DrawContext)=>void   — main canvas drawing
+//   nebulaMod,   // (T)=>number multiplier for nebula alpha
+//   geoMod,      // (T)=>number multiplier for geo alpha
+//   particleMod, // (T)=>number multiplier for particle alpha
+// }
+
+window.RobotFace = (function(){
+  const registry = new Map();
+  return {
+    register(config){
+      if(!config.id||!config.draw) throw new Error('Animation needs id + draw');
+      registry.set(config.id, {
+        icon:'◌', label:config.id, status:'ACTIVE', description:'Custom animation',
+        hueOverride:null, nebulaMod:()=>1, geoMod:()=>1, particleMod:()=>1,
+        ...config
+      });
+      refreshModeGrid();
+    },
+    get(id){ return registry.get(id) },
+    list(){ return [...registry.values()] },
+  };
+})();
+
+// ──────────────────────────────────────────────────────────────────────────
+//  BUILT-IN ANIMATIONS
+// ──────────────────────────────────────────────────────────────────────────
+RobotFace.register({
+  id:'nebula', icon:'🌌', label:'Nebula', description:'Default calm lava-lamp nebula',
+  status:'ENVIRONMENTAL READING — NEBULA DRIFT NOMINAL',
+  nebulaMod: t => 1,
+  geoMod: t => 0.3,
+  particleMod: t => 0.8,
+  draw(dc){
+    // Soft central glow
+    const {ctx,W,H,T,hue,sat,intensity,bloom} = dc;
+    const g = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.min(W,H)*0.5);
+    g.addColorStop(0, `hsla(${hue},${sat}%,${20+intensity*0.15}%,0.15)`);
+    g.addColorStop(1, `hsla(${hue},${sat}%,10%,0)`);
+    ctx.beginPath(); ctx.rect(0,0,W,H);
+    ctx.fillStyle=g; ctx.fill();
+  }
+});
+
+RobotFace.register({
+  id:'calm', icon:'○', label:'Calm', description:'Minimal dim glow — near dormant',
+  status:'STANDBY — LOW POWER THERMAL STATE',
+  nebulaMod: t => 0.35,
+  geoMod: t => 0.05,
+  particleMod: t => 0.3,
+  draw(dc){
+    const {ctx,W,H,T,hue,sat,intensity} = dc;
+    const pulse = Math.sin(T*0.3)*0.15+0.85;
+    const g = ctx.createRadialGradient(W/2,H*0.52,0,W/2,H*0.52,Math.min(W,H)*0.38);
+    g.addColorStop(0,`hsla(${hue},${sat*0.6}%,${12+intensity*0.08}%,${0.12*pulse})`);
+    g.addColorStop(1,`hsla(${hue},${sat}%,5%,0)`);
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.rect(0,0,W,H);ctx.fill();
+  }
+});
+
+RobotFace.register({
+  id:'curious', icon:'◎', label:'Curious', description:'Medium pulsing rings of interest',
+  status:'SCANNING SUBJECT — PATTERN RECOGNITION ACTIVE',
+  nebulaMod: t => 0.7,
+  geoMod: t => 0.8,
+  particleMod: t => 1.0,
+  draw(dc){
+    const {ctx,W,H,T,hue,sat,intensity} = dc;
+    const cx=W/2, cy=H/2;
+    for(let ring=0;ring<3;ring++){
+      const phase = T*0.4 + ring*Math.PI*0.7;
+      const rr = Math.min(W,H)*(0.18+ring*0.12);
+      const alpha = (Math.sin(phase)*0.3+0.5)*(0.08+intensity*0.003);
+      const g = ctx.createRadialGradient(cx,cy,rr*0.6,cx,cy,rr);
+      g.addColorStop(0,`hsla(${hue+ring*10},${sat}%,50%,0)`);
+      g.addColorStop(0.7,`hsla(${hue+ring*10},${sat}%,55%,${alpha})`);
+      g.addColorStop(1,`hsla(${hue+ring*10},${sat}%,40%,0)`);
+      ctx.beginPath(); ctx.arc(cx,cy,rr,0,Math.PI*2);
+      ctx.fillStyle=g; ctx.fill();
+    }
+  }
+});
+
+RobotFace.register({
+  id:'danger', icon:'⚠', label:'Danger', description:'Attack mode — red, fast geometric chaos',
+  status:'!! HOSTILE DETECTED — WEAPONS ARMED — DANGER WILL ROBINSON !!',
+  hueOverride: (dc,T) => 5 + Math.sin(T*8)*8,
+  nebulaMod: t => 1.6,
+  geoMod: t => 2.5,
+  particleMod: t => 1.8,
+  draw(dc){
+    const {ctx,W,H,T,hue,sat,intensity} = dc;
+    // Rapid radial burst
+    const cx=W/2,cy=H/2;
+    const phase = T*6;
+    for(let i=0;i<6;i++){
+      const ang = i/6*Math.PI*2 + phase;
+      const len = Math.min(W,H)*(0.3+Math.sin(T*4+i)*0.15);
+      ctx.save();
+      ctx.translate(cx,cy);ctx.rotate(ang);
+      const g = ctx.createLinearGradient(0,0,len,0);
+      g.addColorStop(0,`hsla(${hue},${sat}%,60%,${0.3+intensity*0.003})`);
+      g.addColorStop(1,`hsla(${hue+20},${sat}%,40%,0)`);
+      ctx.strokeStyle=g; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(10,0); ctx.lineTo(len,0); ctx.stroke();
+      ctx.restore();
+    }
+    // Pulsing core
+    const pulse = Math.abs(Math.sin(T*5));
+    const g2 = ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(W,H)*0.2*pulse);
+    g2.addColorStop(0,`hsla(${hue},${sat}%,65%,${0.25*pulse})`);
+    g2.addColorStop(1,`hsla(${hue},${sat}%,50%,0)`);
+    ctx.fillStyle=g2; ctx.beginPath(); ctx.arc(cx,cy,Math.min(W,H)*0.2*pulse,0,Math.PI*2); ctx.fill();
+  }
+});
+
+RobotFace.register({
+  id:'speak', icon:'◈', label:'Speak', description:'Frequency waves — communication mode',
+  status:'TRANSMITTING — LINGUISTIC PATTERN ENCODING ACTIVE',
+  nebulaMod: t => 0.5,
+  geoMod: t => 0.4,
+  particleMod: t => 0.6,
+  draw(dc){
+    const {ctx,W,H,T,hue,sat,intensity} = dc;
+    const nWaves = 5;
+    for(let w=0;w<nWaves;w++){
+      const amp = H*0.08*(Math.sin(T*3.5+w*0.8)*0.5+0.5)*(Math.sin(T*2.1+w*0.5)*0.3+0.7);
+      const freq = 3+w*1.4;
+      const phase = T*(1.5+w*0.3);
+      const yBase = H*(0.3+w*0.09);
+      const alpha = (0.15+intensity*0.005)*(1-w*0.12);
+      ctx.save();
+      ctx.strokeStyle=`hsla(${hue+w*8},${sat}%,${55+w*3}%,${alpha})`;
+      ctx.lineWidth=1.2-w*0.15;
+      ctx.beginPath();
+      for(let x=0;x<=W;x+=2){
+        const y = yBase + Math.sin(x/W*Math.PI*2*freq+phase)*amp;
+        x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+  }
+});
+
+RobotFace.register({
+  id:'joy', icon:'✦', label:'Joy', description:'Happy — bright expanding starfield',
+  status:'POSITIVE AFFECT — SOCIALIZATION PROTOCOL ENGAGED',
+  hueOverride: (dc,T) => 185 + Math.sin(T*0.5)*25,
+  nebulaMod: t => 1.2,
+  geoMod: t => 0.6,
+  particleMod: t => 1.5,
+  draw(dc){
+    const {ctx,W,H,T,hue,sat,intensity} = dc;
+    const cx=W/2,cy=H/2;
+    // Expanding concentric rings
+    for(let i=0;i<4;i++){
+      const r = ((T*0.2+i*0.25)%1)*Math.min(W,H)*0.6;
+      const alpha = (1-r/Math.min(W,H)*1.6)*(0.1+intensity*0.003);
+      if(alpha<=0) continue;
+      ctx.strokeStyle=`hsla(${hue+i*15},${sat}%,65%,${alpha})`;
+      ctx.lineWidth=1;
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+    }
+  }
+});
+
+RobotFace.register({
+  id:'sad', icon:'◌', label:'Sad', description:'Grief — slow dim downward drift',
+  status:'SORROW DETECTED — EMPATHY PROTOCOL ACTIVE',
+  hueOverride: (dc,T) => 230,
+  nebulaMod: t => 0.5,
+  geoMod: t => 0.15,
+  particleMod: t => 0.4,
+  draw(dc){
+    const {ctx,W,H,T,hue,sat,intensity} = dc;
+    // Downward light tears
+    for(let i=0;i<5;i++){
+      const xp = W*(0.2+i*0.15);
+      const yp = H*0.2 + ((T*0.08+i*0.2)%0.8)*H*0.8;
+      const l = 12+Math.sin(yp/H*Math.PI)*8;
+      ctx.save();
+      const g = ctx.createLinearGradient(xp,yp-l,xp,yp+l);
+      g.addColorStop(0,`hsla(${hue},${sat}%,50%,0)`);
+      g.addColorStop(0.5,`hsla(${hue},${sat}%,50%,${0.12+intensity*0.003})`);
+      g.addColorStop(1,`hsla(${hue},${sat}%,50%,0)`);
+      ctx.strokeStyle=g; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(xp,yp-l); ctx.lineTo(xp,yp+l); ctx.stroke();
+      ctx.restore();
+    }
+  }
+});
+
+RobotFace.register({
+  id:'think', icon:'≋', label:'Think', description:'Processing — flowing field lines',
+  status:'DEEP COMPUTATION — NEURAL LATTICE PROCESSING',
+  nebulaMod: t => 0.6,
+  geoMod: t => 1.2,
+  particleMod: t => 0.7,
+  draw(dc){
+    const {ctx,W,H,T,hue,sat,intensity} = dc;
+    // Flow field lines
+    const step = 18;
+    ctx.save();
+    ctx.strokeStyle=`hsla(${hue},${sat}%,55%,${0.08+intensity*0.002})`;
+    ctx.lineWidth=0.7;
+    for(let x=0;x<W;x+=step){
+      for(let y=0;y<H;y+=step){
+        const ang = Math.sin(x/W*4+T*0.5)*Math.cos(y/H*3-T*0.4)*Math.PI*2;
+        const len = step*0.45;
+        ctx.beginPath();
+        ctx.moveTo(x,y);
+        ctx.lineTo(x+Math.cos(ang)*len, y+Math.sin(ang)*len);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+});
+
+RobotFace.register({
+  id:'charge', icon:'⟁', label:'Charge', description:'Energy charge — outward lightning spill',
+  status:'ENERGY CORE CHARGING — PLASMA CAPACITOR AT 89%',
+  hueOverride: (dc,T) => 170 + Math.sin(T*3)*30,
+  nebulaMod: t => 1.3,
+  geoMod: t => 1.8,
+  particleMod: t => 1.6,
+  draw(dc){
+    const {ctx,W,H,T,hue,sat,intensity} = dc;
+    const cx=W/2,cy=H/2;
+    // Lightning-like jagged lines
+    const count = 8;
+    for(let i=0;i<count;i++){
+      const baseAng = i/count*Math.PI*2 + T*0.7;
+      const len = Math.min(W,H)*(0.25+Math.random()*0.15);
+      ctx.save();
+      ctx.strokeStyle=`hsla(${hue},${sat}%,75%,${0.15+intensity*0.003})`;
+      ctx.lineWidth=0.8;
+      ctx.beginPath();
+      let px=cx,py=cy;
+      const segs=6;
+      ctx.moveTo(px,py);
+      for(let s=1;s<=segs;s++){
+        const t2=s/segs;
+        const jitter = (1-t2)*12;
+        px = cx + Math.cos(baseAng)*len*t2 + (Math.random()-.5)*jitter;
+        py = cy + Math.sin(baseAng)*len*t2 + (Math.random()-.5)*jitter;
+        ctx.lineTo(px,py);
+      }
+      ctx.stroke(); ctx.restore();
+    }
+  }
+});
+
+RobotFace.register({
+  id:'sleep', icon:'—', label:'Sleep', description:'Hibernation — near-off minimal pulse',
+  status:'HIBERNATION PROTOCOL — MINIMAL POWER STATE',
+  nebulaMod: t => Math.sin(t*0.1)*0.1+0.12,
+  geoMod: t => 0,
+  particleMod: t => 0.08,
+  draw(dc){
+    const {ctx,W,H,T,hue,sat,intensity} = dc;
+    const cx=W/2,cy=H/2;
+    const pulse = Math.sin(T*0.15)*0.5+0.5;
+    const g = ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(W,H)*0.25);
+    g.addColorStop(0,`hsla(${hue},${sat*0.4}%,${10+intensity*0.06}%,${0.06*pulse})`);
+    g.addColorStop(1,`hsla(${hue},30%,5%,0)`);
+    ctx.fillStyle=g; ctx.beginPath(); ctx.rect(0,0,W,H); ctx.fill();
+  }
+});
+
+// ──────────────────────────────────────────────────────────────────────────
+//  COLOR PRESETS
+// ──────────────────────────────────────────────────────────────────────────
+const COLOR_PRESETS = [
+  {label:'Azure',  hue:215, sat:85, bg:'#1a4a8a'},
+  {label:'Cyan',   hue:188, sat:90, bg:'#0a7a80'},
+  {label:'Danger', hue:5,   sat:95, bg:'#8a1a1a'},
+  {label:'Amber',  hue:40,  sat:90, bg:'#8a5a0a'},
+  {label:'Green',  hue:130, sat:80, bg:'#1a6a2a'},
+  {label:'Purple', hue:270, sat:75, bg:'#4a1a8a'},
+  {label:'White',  hue:200, sat:15, bg:'#5a6a7a'},
+  {label:'Aqua',   hue:165, sat:80, bg:'#0a6a55'},
+];
+let colorIdx = 0;
+
+// ──────────────────────────────────────────────────────────────────────────
+//  CANVAS SETUP
+// ──────────────────────────────────────────────────────────────────────────
+function resizeCanvas(){
+  const dpr = Math.min(window.devicePixelRatio||1,2);
+  const bezel = document.getElementById('faceBezel');
+  const maxW = Math.min(STATE.w, bezel.parentElement.clientWidth-32);
+  const H = Math.round(maxW / (STATE.w/STATE.h));
+  canvas.width  = Math.round(maxW*dpr);
+  canvas.height = Math.round(H*dpr);
+  canvas.style.width = maxW+'px';
+  canvas.style.height = H+'px';
+  bezel.style.width = maxW+'px';
+  bezel.style.height = H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // resize pools
+  particles.resize(STATE.nParticles, maxW, H);
+  nebulas.resize(STATE.nNebula, maxW, H);
+  geoPool.resize(STATE.nGeo, maxW, H);
+  return {w:maxW, h:H};
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+//  MAIN RENDER LOOP
+// ──────────────────────────────────────────────────────────────────────────
+let lastT = performance.now();
+function loop(now){
+  const dt = Math.min((now-lastT)/1000, 0.05);
+  lastT = now;
+  T += dt * STATE.speed;
+
+  const anim = RobotFace.get(STATE.mode);
+  const W = parseInt(canvas.style.width)||STATE.w;
+  const H = parseInt(canvas.style.height)||STATE.h;
+  const hue = anim?.hueOverride
+    ? anim.hueOverride({ctx,W,H},T)
+    : (STATE.hueBase + STATE.hueShift);
+  const sat = STATE.sat, intensity = STATE.intensity, bloom = STATE.bloom;
+
+  const dc = {ctx,W,H,T,dt,hue,sat,intensity,bloom,speed:STATE.speed,
+              particles,nebulas,geoPool};
+
+  // clear
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#020308';
+  ctx.beginPath(); ctx.rect(0,0,W,H); ctx.fill();
+
+  // nebula layer
+  if(STATE.fx.nebula){
+    nebulas.update(dt, STATE.nebDrift, W, H);
+    nebulas.draw(ctx, hue, sat, intensity, anim?.nebulaMod(T));
+  }
+
+  // animation draw
+  if(anim) anim.draw(dc);
+
+  // particles layer
+  if(STATE.fx.particles){
+    particles.update(dt, STATE.partVel, W, H);
+    particles.draw(ctx, hue, sat, intensity, bloom);
+  }
+
+  // geometry layer
+  if(STATE.fx.geometry){
+    geoPool.update(dt, STATE.speed, W, H);
+    geoPool.draw(ctx, hue, sat, intensity, anim?.geoMod(T));
+  }
+
+  // ── OVERLAY EFFECTS ──
+  if(STATE.fx.crt){
+    ctx.save();
+    ctx.fillStyle='rgba(0,0,0,0.07)';
+    for(let y=0;y<H;y+=4) ctx.fillRect(0,y,W,2);
+    ctx.restore();
+  }
+  if(STATE.fx.grain){
+    ctx.save();
+    ctx.globalAlpha=0.025;
+    const id=ctx.createImageData(W,H);
+    for(let i=0;i<id.data.length;i+=4){
+      const v=Math.random()*255;
+      id.data[i]=id.data[i+1]=id.data[i+2]=v; id.data[i+3]=255;
+    }
+    ctx.putImageData(id,0,0);
+    ctx.restore();
+  }
+  if(STATE.fx.chrom){
+    // Simple chromatic aberration: composite shifted R and B channels
+    ctx.save();
+    ctx.globalAlpha=0.04;
+    ctx.globalCompositeOperation='screen';
+    ctx.drawImage(canvas, -2, 0);
+    ctx.drawImage(canvas, 2, 0);
+    ctx.restore();
+  }
+  if(STATE.fx.flicker){
+    const flk = Math.random()*0.012;
+    ctx.save();
+    ctx.globalAlpha=flk;
+    ctx.fillStyle=`hsl(${hue},${sat}%,80%)`;
+    ctx.beginPath(); ctx.rect(0,0,W,H); ctx.fill();
+    ctx.restore();
+  }
+
+  // CSS hue update
+  document.documentElement.style.setProperty('--hue', hue);
+
+  // FPS
+  fpsCount++;
+  if(now-fpsLast>=1000){
+    document.getElementById('sfps').textContent=fpsCount+' FPS';
+    fpsCount=0; fpsLast=now;
+  }
+
+  requestAnimationFrame(loop);
+}
+
+// ──────────────────────────────────────────────────────────────────────────
+//  UI BUILDERS
+// ──────────────────────────────────────────────────────────────────────────
+function refreshModeGrid(){
+  const grid = document.getElementById('modeGrid');
+  grid.innerHTML='';
+  RobotFace.list().forEach(a=>{
+    const btn=document.createElement('button');
+    btn.className='mbtn'+(a.id===STATE.mode?' active':'');
+    btn.dataset.id=a.id;
+    btn.innerHTML=`<span class="ico">${a.icon}</span><span class="lbl">${a.label}</span>`;
+    btn.onclick=()=>setMode(a.id);
+    grid.appendChild(btn);
+  });
+}
+
+function setMode(id){
+  STATE.mode=id;
+  const anim=RobotFace.get(id);
+  document.querySelectorAll('.mbtn').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
+  document.getElementById('smode').textContent=id.toUpperCase();
+  document.getElementById('stext').textContent=anim?.status||id.toUpperCase();
+}
+
+function buildSwatches(){
+  const el=document.getElementById('swatches');
+  COLOR_PRESETS.forEach((c,i)=>{
+    const sw=document.createElement('div');
+    sw.className='sw'+(i===0?' active':'');
+    sw.title=c.label; sw.style.background=c.bg;
+    sw.onclick=()=>{
+      document.querySelectorAll('.sw').forEach(s=>s.classList.remove('active'));
+      sw.classList.add('active');
+      colorIdx=i;
+      STATE.hueBase=c.hue; STATE.sat=c.sat;
+      document.getElementById('satS').value=c.sat;
+      document.getElementById('satSv').textContent=c.sat+'%';
+    };
+    el.appendChild(sw);
+  });
+}
+
+function togFx(key){
+  STATE.fx[key]=!STATE.fx[key];
+  const el=document.getElementById('t'+key.charAt(0).toUpperCase()+key.slice(1));
+  if(el) el.classList.toggle('on',STATE.fx[key]);
+  // DOM-level toggles
+  if(key==='scan') document.getElementById('scanEl').style.display=STATE.fx.scan?'':'none';
+  if(key==='vig')  document.querySelector('.vig').style.opacity=STATE.fx.vig?'1':'0';
+  if(key==='dome') document.querySelector('.dome-ref').style.opacity=STATE.fx.dome?'1':'0';
+}
+
+// ── Sliders ──
+function wire(id, valId, get, set, fmt){
+  const el=document.getElementById(id);
+  const vl=document.getElementById(valId);
+  el.addEventListener('input',()=>{
+    const v=parseFloat(el.value);
+    set(v);
+    vl.textContent=fmt(v);
+  });
+}
+wire('sW','sWv',()=>STATE.w, v=>{STATE.w=v;resizeCanvas()}, v=>v);
+wire('sH','sHv',()=>STATE.h, v=>{STATE.h=v;resizeCanvas()}, v=>v);
+
+// Aspect ratio lock
+document.getElementById('sAR').addEventListener('input', function(){
+  const ar=parseFloat(this.value);
+  document.getElementById('sARv').textContent=ar.toFixed(2);
+  STATE.h=Math.round(STATE.w/ar);
+  document.getElementById('sH').value=STATE.h;
+  document.getElementById('sHv').textContent=STATE.h;
+  resizeCanvas();
+});
+document.getElementById('sW').addEventListener('input', function(){
+  const ar=parseFloat(document.getElementById('sAR').value);
+  STATE.h=Math.round(parseFloat(this.value)/ar);
+  document.getElementById('sH').value=STATE.h;
+  document.getElementById('sHv').textContent=STATE.h;
+});
+
+wire('dPart','dPartv',()=>STATE.nParticles, v=>{STATE.nParticles=v;
+  const W=parseInt(canvas.style.width)||STATE.w, H=parseInt(canvas.style.height)||STATE.h;
+  particles.resize(v,W,H);}, v=>v);
+wire('dNeb','dNebv',()=>STATE.nNebula, v=>{STATE.nNebula=v;
+  const W=parseInt(canvas.style.width)||STATE.w, H=parseInt(canvas.style.height)||STATE.h;
+  nebulas.resize(v,W,H);}, v=>v);
+wire('dGeo','dGeov',()=>STATE.nGeo, v=>{STATE.nGeo=v;
+  const W=parseInt(canvas.style.width)||STATE.w, H=parseInt(canvas.style.height)||STATE.h;
+  geoPool.resize(v,W,H);}, v=>v);
+wire('speed','speedv',()=>STATE.speed, v=>{STATE.speed=v/50;}, v=>(v/50).toFixed(1)+'×');
+wire('nebDrift','nebDriftv',()=>STATE.nebDrift, v=>{STATE.nebDrift=v/100;}, v=>(v/100).toFixed(2));
+wire('partVel','partVelv',()=>STATE.partVel, v=>{STATE.partVel=v/100;}, v=>(v/100).toFixed(2));
+wire('hueShift','hueShiftv',()=>STATE.hueShift, v=>{STATE.hueShift=v;}, v=>(v>0?'+':'')+v+'°');
+wire('satS','satSv',()=>STATE.sat, v=>{STATE.sat=v;}, v=>v+'%');
+wire('intS','intSv',()=>STATE.intensity, v=>{STATE.intensity=v;}, v=>v+'%');
+wire('bloomS','bloomSv',()=>STATE.bloom, v=>{STATE.bloom=v;}, v=>v);
+
+// Speed pills
+document.getElementById('speedPills').querySelectorAll('.pill').forEach(p=>{
+  p.onclick=()=>{
+    const s=parseInt(p.dataset.s);
+    document.getElementById('speed').value=s;
+    STATE.speed=s/50;
+    document.getElementById('speedv').textContent=(s/50).toFixed(1)+'×';
+    document.querySelectorAll('.pill').forEach(x=>x.classList.remove('active'));
+    p.classList.add('active');
+  };
+});
+
+// ── Plugin doc ──
+document.getElementById('pluginDoc').textContent=
+`// HOW TO ADD A CUSTOM ANIMATION PLUGIN:
+// Paste this into your browser console to register a new animation.
+
+window.RobotFace.register({
+  id: 'myAnim',          // unique ID (no spaces)
+  icon: '⬡',             // emoji icon for the button
+  label: 'My Anim',      // display name
+  description: 'Custom animation description',
+  status: 'MY ANIMATION IS RUNNING',
+
+  // Optional: override hue for this animation
+  hueOverride: (dc, T) => 90 + Math.sin(T) * 30,
+
+  // Multipliers for built-in layers (return 0 to hide, 1 = default)
+  nebulaMod:    T => 1.0,
+  geoMod:       T => 0.5,
+  particleMod:  T => 1.0,
+
+  // Main draw function — dc = DrawContext:
+  // { ctx, W, H, T, dt, hue, sat, intensity, bloom, speed }
+  draw(dc) {
+    const { ctx, W, H, T, hue, sat, intensity } = dc;
+    // Example: draw a pulsing horizontal bar
+    const y = H * (0.4 + Math.sin(T) * 0.15);
+    ctx.save();
+    ctx.strokeStyle = \`hsl(\${hue}, \${sat}%, 60%)\`;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.4 + intensity * 0.005;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+    ctx.restore();
+  }
+});`;
+
+// ── BOOT ──
+buildSwatches();
+refreshModeGrid();
+resizeCanvas();
+setMode('nebula');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
