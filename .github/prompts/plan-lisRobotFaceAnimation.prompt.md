@@ -1,6 +1,8 @@
 # Plan: Lost in Space Robot Face Animation
 
-Build a WebGL-powered interactive animation of the LIS robot's face — a dome filled with pulsating blobs and twinkling stars that convey emotion through color, speed, density, and movement paths (including Lissajous curves). The UI provides 26 emotion presets, a bezier-curve dome shape editor, granular particle/color/overlay controls, and three layout modes.
+Build a WebGL-powered interactive animation of the LIS robot's face — a dome filled with pulsating blobs and twinkling stars that convey emotion through color, speed, density, and movement paths (including Lissajous curves). The UI provides 40 emotion presets, a bezier-curve dome shape editor, granular particle/color/overlay controls, and three layout modes.
+
+All emotion definitions are authored once in a canonical shared schema (`EmotionSpecV1`) and then adapted to both runtimes (`/app_icon_dev/lis_robot` and `/robot`) so behavior stays aligned.
 
 ---
 
@@ -21,12 +23,133 @@ Build a WebGL-powered interactive animation of the LIS robot's face — a dome f
 
 - **`renderer.maintainAspectRatio`** (default `true`): When true, `resize()` constrains the canvas to a square using `Math.min(containerWidth, containerHeight)`, keeping the dome circular regardless of browser window shape. The canvas is centered in its flex container. When false, the canvas stretches to fill the container (dome may appear elliptical).
 
+## Canonical Emotion Schema (EmotionSpecV1)
+
+Use one exhaustive authoring contract for every emotion preset, then map to project-specific runtime structures.
+
+### TypeScript Template
+
+```ts
+type PathKey =
+  | "brownian" | "lissajous" | "orbital" | "scan" | "erratic" | "downward"
+  | "pulse" | "converge" | "infinity" | "toroid" | "helix" | "vortex"
+  | "rose" | "lorenz" | "atom" | "fibonacci" | "cascade" | "mobius"
+  | "ripple" | "pendulum" | "trefoil" | "intenseFocus" | "standby";
+
+type Hsl100 = { h: number; s: number; l: number }; // h 0..360, s/l 0..100
+
+type MotionParams = {
+  lissajousA: number;
+  lissajousB: number;
+  lissajousDelta: number;
+  orbitalRadius: number;
+  scanAngle: number;
+  pulseFrequency: number;
+  pulseAmplitude: number;
+  convergeStrength: number;
+  convergeTargetX: number;
+  convergeTargetY: number;
+  infinityScaleX: number;
+  infinityScaleY: number;
+  infinitySpread: number;
+  infinityThickness: number;
+  toroidRadius: number;
+  toroidTubeRadius: number;
+  toroidSphereRadius: number;
+  helixRadius: number;
+  helixPitch: number;
+  helixSpeed: number;
+  vortexTightness: number;
+  vortexSpeed: number;
+  rosePetals: number;
+  lorenzScale: number;
+  atomOrbits: number;
+  fibonacciTurns: number;
+  cascadeStreams: number;
+  mobiusTwist: number;
+  rippleFreq: number;
+  rippleRings: number;
+  pendulumDrift: number;
+  trefoilScale: number;
+  pulsarJetWidth: number;
+  pulsarRotation: number;
+  pulsarJetSpeed: number;
+  pulsarPrecession: number;
+};
+
+interface EmotionSpecV1 {
+  version: 1;
+  id: string;
+  label: string;
+  accentHex: string;
+
+  star: {
+    count: number;
+    size: number;
+    speed: number;
+    opacity: number; // 0..1
+    twinkleRate: number;
+    bloomRadius: number;
+    color: Hsl100;
+  };
+
+  blob: {
+    count: number;
+    size: number;
+    speed: number;
+    opacity: number; // 0..1
+    softness: number;
+    bloomRadius: number;
+    color: Hsl100;
+  };
+
+  bloom: {
+    threshold: number;
+    intensity: number;
+    radius: number;
+  };
+
+  movement: {
+    speed: number;
+    centerBias: number;        // 0..1
+    depthLayers: number;
+    parallaxIntensity: number; // 0..1
+    jitter: number;
+    flicker: number;
+    focusPull: number;
+
+    // New canonical control: width of particle spread around a path centerline.
+    pathThickness: number; // 0..1, higher = wider ribbon around path
+
+    pathWeights: Record<PathKey, number>; // all 23 keys must exist
+    pathThicknessByPath?: Partial<Record<PathKey, number>>;
+    params: MotionParams;
+  };
+
+  behaviors: {
+    betrayalHueSwing: boolean;
+    sleepBreathingOpacity: boolean;
+  };
+}
+```
+
+### Normalization Rules
+
+- Canonical color units are HSL with `s` and `l` in 0..100.
+- LIS adapters convert saturation/lightness 0..1 <-> 0..100.
+- Canonical movement names are normalized: `speed`, `pulseFrequency`, `pathWeights`.
+- All 23 path keys are always present, clamped >= 0, then normalized so sum = 1.
+- `movement.pathThickness` is clamped to `[0, 1]` with default `0.18`.
+- Effective runtime thickness per path is:
+  `effectiveThickness = pathThickness * (pathThicknessByPath[path] ?? 1)`.
+- Missing fields are filled from schema defaults before runtime interpolation.
+
 ## Particle System
 
 - **Blobs**: up to 200 max pool, configurable size/opacity/softness per emotion, Gaussian falloff edges, instanced quads
 - **Stars**: up to 5000 max pool, configurable size/opacity/twinkle, GL_POINTS with core+glow falloff. **Base density: 3500, base size: 10** — all emotion presets scaled to range [3500–5000] so even the quietest emotion has a dense starfield. **Density = visible count at 100% dome scale.** Effective particle count (stars and blobs) is multiplied by `dome.scale`: at 50% scale → half the particles; at 150% scale → 1.5× the particles. This keeps visible density proportional to dome area.
 - **23 movement path types**: `brownian` (calm), `lissajous` (anger — particles trace figure-8/infinity curves, not drawn shapes), `orbital` (thinking), `scan` (linear sweep), `erratic` (confusion), `downward` (sadness), `pulse` (speak/charge), `converge` (glare/threat), `infinity` (lemniscate of Bernoulli — stars trace a figure-∞ with variable thickness: thin at intersection, thick at lobes; spawned directly on the curve for tight clustering), `toroid` (2D projection of torus rotation — ~60% of particles orbit a ring, ~40% cluster in a central sphere; spawned on-curve for tight density), `helix` (double helix — two intertwined sinusoidal strands scrolling vertically; particles split evenly between strand 0 and strand 1 with 180° phase offset; spawned along strands), `vortex` (logarithmic spiral inward with increasing angular velocity; respawns at rim), `rose` (rhodonea curve r=cos(kθ) with configurable petal count; spawned on-curve), `lorenz` (Lorenz attractor 2D projection — chaotic bounded two-lobe trajectory), `atom` (Bohr model — multiple tilted elliptical orbits crossing at dense nucleus), `fibonacci` (golden-angle phyllotactic spiral — slowly rotating sunflower pattern; spawned on-pattern), `cascade` (multiple vertical streams with sinusoidal weaving; wraps at bottom), `mobius` (Möbius strip projected to 2D — twisted loop with half-turn), `ripple` (concentric oscillating rings — standing wave pattern), `pendulum` (coupled pendulum — Lissajous with slowly drifting δ; path morphs ellipse→figure-8→circle), `trefoil` (trefoil knot x=sin(t)+2sin(2t), y=cos(t)-2cos(2t); spawned on-curve), `intenseFocus` (constant-speed inward stream toward center; respawns at outer rim when reaching center — unbroken inflow visual), `standby` (pulsar star — dense core cluster with two opposing rotating jets emitting outward; respawns at center when reaching edge)
-- Emotion presets control what % of particles follow which path type + their speed — this is how Lissajous "patterns" emerge organically
+- Emotion presets control what % of particles follow which path type + their speed + path thickness (`movement.pathThickness`) — this is how Lissajous "patterns" emerge organically
 - Particles are denser at dome center via Box-Muller Gaussian spawn distribution, with continuous depth value (0–1) controlling parallax size/opacity/speed scaling. There are 3-5 layers for "Depth Layers" and "Parallax".
 - **Dome containment**: Particles that drift outside the dome boundary are respawned inside. Uses `Path2D` + `isPointInPath()` for shape-agnostic hit-testing (works for circles, ovals, hexagons, or any custom bezier shape). Spawn positions are retried up to 20 times to ensure they land inside the dome. This guarantees active count = visible count.
 - **Visible count logging**: `console.log` every ~1 second reports visible star and blob counts.
@@ -80,7 +203,7 @@ Build a WebGL-powered interactive animation of the LIS robot's face — a dome f
 | 39 | Intense Focus | Teal/cyan + white | Intense Focus (100%) | Med |
 | 40 | Standby | Pale blue/white | Standby (100%) | Med-Slow |
 
-Transitions: HSL lerp for colors, gradual spawn/despawn for particle counts, path-type blending for movement — all over configurable duration (0.1–3s). **Color pickers** in the Star and Blob attribute sections provide a visual hex color input that bidirectionally syncs with the HSL hue/saturation/intensity sliders in the color sections.
+Transitions: HSL lerp for colors, gradual spawn/despawn for particle counts, path-type blending for movement, and `pathThickness` interpolation — all over configurable duration (0.1–3s). **Color pickers** in the Star and Blob attribute sections provide a visual hex color input that bidirectionally syncs with the HSL hue/saturation/intensity sliders in the color sections.
 
 > Emotion #27 (Toroid): Stars flow in a 2D-projected torus rotation, with ~60% orbiting the toroidal ring and ~40% clustering in a central sphere. Both regions spawn at high density (5000 stars), matching the Infinity emotion’s visual density. Movement parameters: `toroidRadius` (ring distance from center), `toroidTubeRadius` (tube cross-section thickness), `toroidSphereRadius` (central sphere size).
 
@@ -130,7 +253,7 @@ Toggle via header icons:
 - Blob controls (size, density up to 20, softness, opacity) + **color picker** (hex input synced to HSL sliders)
 - Star color (Hue, Saturation, Intensity, Bloom radius)
 - Blob color (Hue, Saturation, Intensity, Bloom radius)
-- Movement (center bias, depth layers, parallax intensity) — depth layers and parallax are UI-only placeholders, not yet wired
+- Movement (center bias, depth layers, parallax intensity, path thickness) — for depth layers and parallax.
 - Overlays:
   - Scanline sweep (toggle + intensity + speed)
   - Film grain (toggle + intensity + size)
@@ -148,15 +271,23 @@ lis_robot/
 │   ├── main.js         # Bootstrap, render loop
 │   ├── renderer.js     # WebGL2 context, shaders, FBOs, draw pipeline
 │   ├── shaders.js      # All GLSL source strings
-│   ├── particles.js    # Particle pool, blob/star types, 8 movement paths
-│   ├── emotions.js     # 26 presets, state machine, transition engine
+│   ├── particles.js    # Particle pool, blob/star types, 23 movement paths, path thickness support
+│   ├── emotions.js     # Canonical EmotionSpecV1 adapter + state machine
 │   ├── dome.js         # Shape presets, bezier editor, mask rasterization
 │   ├── reflection.js   # Specular + Fresnel
 │   ├── overlays.js     # Scanline, grain, CRT, spiral galaxy
 │   └── controls.js     # UI wiring, layout switching
 ```
 
-11 files total + `research.md`. No external dependencies — pure vanilla HTML/CSS/JS + WebGL2.
+```
+shared/
+└── emotions/
+  ├── emotion-spec.v1.schema.json   # Canonical schema (single source of truth)
+  ├── emotion-presets.v1.json        # 40 canonical presets
+  └── adapters.js                    # toLisRuntime() and toRobotRuntime()
+```
+
+Runtime files in each app remain vanilla HTML/CSS/JS + WebGL2, but consume shared canonical emotion assets.
 
 ---
 
@@ -175,9 +306,9 @@ lis_robot/
 6. Create `js/particles.js` — particle pool with typed arrays, blob/star configs, 23 movement path functions (`brownian`, `lissajous`, `orbital`, `scan`, `erratic`, `downward`, `pulse`, `converge`, `infinity`, `toroid`, `helix`, `vortex`, `rose`, `lorenz`, `atom`, `fibonacci`, `cascade`, `mobius`, `ripple`, `pendulum`, `trefoil`, `intenseFocus`, `standby`), center-bias spawning, on-curve spawning for infinity, toroid, helix, rose, trefoil, and fibonacci paths
 7. Wire particles into renderer draw calls
 
-### Phase 3: Emotion Engine (step 8, depends on Phase 2)
+### Phase 3: Canonical Emotion Engine (step 8, depends on Phase 2)
 
-8. Create `js/emotions.js` — 40 preset objects, `EmotionEngine` class with `transitionTo()` / `update(dt)`, HSL lerp, movement-path blending
+8. Create canonical `EmotionSpecV1` assets (`shared/emotions/emotion-spec.v1.schema.json` + `shared/emotions/emotion-presets.v1.json`) and adapters used by both `lis_robot/js/emotions.js` and `robot/js/simulation/emotions.js`; include normalized interpolation for movement-path blending and `pathThickness`
 
 ### Phase 4: Dome Shape & Reflection (steps 9–10, parallel with Phase 3)
 
@@ -206,7 +337,7 @@ lis_robot/
 ## Verification
 
 1. Open in browser → blue/white blobs + stars float slowly in dome with bloom glow
-2. Click each of 26 emotion buttons → smooth transitions (no jarring pops)
+2. Click each of 40 emotion buttons → smooth transitions (no jarring pops)
 3. Angry state → stars/blobs trace Lissajous paths (not drawn shapes)
 4. Toggle dome edit mode → drag bezier points → mask updates in real-time
 5. Switch sidebar → bottom → overlay → all render correctly
@@ -218,6 +349,8 @@ lis_robot/
 11. No-WebGL2 browser → meaningful error message shown (implemented in main.js)
 12. Star density slider goes up to 5000 with fast spawn rate (10% of deficit/frame)
 13. Spiral galaxy: toggle on → visible star-based spiral, angle slider flattens into oval (0°=edge-on, 90°=face-on), arms slider changes arm count, radius slider scales with dome
+14. Increase/decrease `pathThickness` → path-following motions visibly widen/narrow while preserving core movement identity
+15. Load same emotion id in both LIS and Robot runtimes → color, path blend, and thickness behavior match within agreed visual tolerance
 
 ---
 
@@ -228,7 +361,8 @@ lis_robot/
 - **Lissajous via movement paths** — particles move along parametric curves; no separate geometric shapes drawn
 - **Bezier curve editor** for dome shape — Catmull-Rom spline converted to cubic beziers; base presets provide starting points
 - **3 layout modes** all available, toggled by buttons
-- **26 emotions** — full catalogue as first-class presets including Infinity (lemniscate path)
+- **40 emotions** — full catalogue as first-class presets including Infinity (lemniscate path)
+- **Canonical schema first** — all emotion values are authored in `EmotionSpecV1` and adapted per runtime to prevent LIS/Robot drift
 - **No external dependencies** — pure vanilla JS
 - **Spiral galaxy overlay** — procedural GLSL effect in composite shader (not a particle system); uses grid-based pseudo-random star placement along logarithmic spiral arms with cubed arm-proximity weighting; angle controls z-axis tilt (perspective flattening), scales with dome center/radius
 - **Depth**: continuous 0–1 per particle (not discrete layers) — affects size, opacity, speed, and hue shift

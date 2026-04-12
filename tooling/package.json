@@ -1,0 +1,12 @@
+{
+  "name": "digi-sales-rep-tooling",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "robot:widget:generate": "node ./robot-widget/build-widget.mjs --generate-only",
+    "robot:widget:build": "node ./robot-widget/build-widget.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.2"
+  }
+}

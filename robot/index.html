@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot Expression Lab</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="app" class="app layout-sidebar">
+    <header class="app-header">
+        <div class="title-group">
+            <p class="eyebrow">Lost In Space Interface</p>
+            <h1>Robot Expression Lab</h1>
+        </div>
+        <div class="header-actions">
+            <div class="status-strip" aria-live="polite">
+                <span id="hud-emotion" class="hud-pill">Calm</span>
+                <span id="hud-fps" class="hud-pill">0 fps</span>
+                <span id="hud-counts" class="hud-pill">0 stars / 0 blobs</span>
+            </div>
+            <div class="layout-switcher" aria-label="Layout mode selector">
+                <button class="layout-btn active" type="button" data-layout="sidebar" title="Sidebar layout">Split</button>
+                <button class="layout-btn" type="button" data-layout="bottom" title="Bottom layout">Stack</button>
+                <button class="layout-btn" type="button" data-layout="overlay" title="Overlay layout">Overlay</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="stage-panel">
+        <div class="stage-backdrop" aria-hidden="true"></div>
+        <div id="fatal-error" class="fatal-error" hidden></div>
+        <div id="canvas-shell" class="canvas-shell">
+            <canvas id="robot-canvas"></canvas>
+            <canvas id="dome-editor"></canvas>
+        </div>
+        <button id="overlay-toggle" class="overlay-toggle" type="button" aria-label="Toggle control panel">
+            Controls
+        </button>
+    </main>
+
+    <aside id="control-panel" class="control-panel" aria-label="Robot face controls"></aside>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

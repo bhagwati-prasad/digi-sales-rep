@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot Widget Demo</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(circle at 20% 20%, #1c334d 0%, #08101a 45%, #04070b 100%);
+            color: #e8f2ff;
+            font-family: "Bahnschrift", "Avenir Next", "Trebuchet MS", sans-serif;
+        }
+
+        .demo {
+            width: min(90vw, 340px);
+            padding: 20px;
+            border: 1px solid rgba(130, 190, 255, 0.28);
+            border-radius: 18px;
+            background: rgba(6, 12, 20, 0.72);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            display: grid;
+            justify-items: center;
+            gap: 14px;
+        }
+
+        #robot-slot {
+            width: 75px;
+            height: 75px;
+        }
+
+        .emotion-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .emotion-row button {
+            padding: 6px 10px;
+            border: 1px solid rgba(130, 190, 255, 0.3);
+            border-radius: 999px;
+            background: rgba(130, 190, 255, 0.1);
+            color: inherit;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="demo">
+    <h1 style="margin:0;font-size:1rem;font-weight:600;letter-spacing:.03em;">75x75 Robot Widget</h1>
+    <div id="robot-slot" aria-label="Robot widget"></div>
+    <div id="emotion-buttons" class="emotion-row"></div>
+</div>
+
+<script type="module">
+    import { create, getEmotionList } from "../src/entry.js";
+
+    const emotions = getEmotionList().slice(0, 3);
+    const widget = create({
+        target: "#robot-slot",
+        size: 75,
+        showUi: false,
+        transitionDuration: 0.9,
+    });
+
+    const controls = document.getElementById("emotion-buttons");
+    emotions.forEach((emotion) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = emotion.label;
+        button.addEventListener("click", () => widget.setEmotion(emotion.id));
+        controls.appendChild(button);
+    });
+
+    window.demoRobotWidget = widget;
+</script>
+</body>
+</html>

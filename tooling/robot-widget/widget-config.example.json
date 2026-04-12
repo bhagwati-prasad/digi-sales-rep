@@ -1,0 +1,182 @@
+{
+    "defaultEmotionId": "focus",
+    "widgetOptions": {
+        "showUi": false,
+        "transitionDuration": 0.75,
+        "densityScale": 0.27,
+        "pixelRatioCap": 1.5,
+        "layerEmotions": false,
+        "explicitStarDensityNormalization": true,
+        "overlays": {
+            "scanline": {
+                "enabled": false,
+                "intensity": 0.22,
+                "speed": 0.24
+            },
+            "grain": {
+                "enabled": false,
+                "intensity": 0.15,
+                "size": 0.7
+            },
+            "crt": {
+                "enabled": false,
+                "intensity": 0.1,
+                "lineWidth": 0.32
+            },
+            "galaxy": {
+                "enabled": false,
+                "angle": 0.1,
+                "tilt": 0.82,
+                "density": 0.4,
+                "glow": 0.48,
+                "arms": 4,
+                "speed": 0.18,
+                "radius": 0.72
+            }
+        },
+        "reflection": {
+            "specular": {
+                "x": 0.34,
+                "y": 0.26,
+                "size": 0.2,
+                "intensity": 0.42
+            },
+            "fresnel": {
+                "width": 0.16,
+                "intensity": 0.36,
+                "color": {
+                    "h": 198,
+                    "s": 58,
+                    "l": 76
+                }
+            }
+        }
+    },
+    "emotions": [
+        "calm",
+        {
+            "id": "focus",
+            "label": "Focus",
+            "accent": "#6ad5b5",
+            "controls": {
+                "star": {
+                    "count": 4680,
+                    "size": 10,
+                    "opacity": 0.84,
+                    "twinkleRate": 1.5,
+                    "speed": 0.85,
+                    "bloomRadius": 7,
+                    "color": {
+                        "h": 172,
+                        "s": 58,
+                        "l": 80
+                    }
+                },
+                "blob": {
+                    "count": 9,
+                    "size": 46,
+                    "opacity": 0.68,
+                    "softness": 4,
+                    "speed": 0.52,
+                    "bloomRadius": 10,
+                    "color": {
+                        "h": 192,
+                        "s": 58,
+                        "l": 56
+                    }
+                },
+                "bloom": {
+                    "threshold": 0.54,
+                    "intensity": 0.96,
+                    "radius": 1.08
+                },
+                "movement": {
+                    "speed": 0.58,
+                    "centerBias": 0.65,
+                    "depthLayers": 3,
+                    "parallaxIntensity": 2.6,
+                    "jitter": 0.16,
+                    "pulseFrequency": 1,
+                    "convergeStrength": 0.82,
+                    "convergeTargetY": -0.02,
+                    "lissajousA": 3,
+                    "lissajousB": 2,
+                    "lissajousDelta": 1.57,
+                    "orbitalRadius": 0.56,
+                    "scanAngle": 0,
+                    "infinityThickness": 0.12,
+                    "toroidRadius": 0.48,
+                    "toroidTubeRadius": 0.18,
+                    "toroidSphereRadius": 0.18,
+                    "springRadius": 0.32,
+                    "springPitch": 1.4,
+                    "springSpeed": 0.72,
+                    "cylindricalRadius": 0.32,
+                    "cylindricalPitch": 1.4,
+                    "cylindricalSpeed": 0.72,
+                    "helixRadius": 0.32,
+                    "helixPitch": 1.72,
+                    "helixSpeed": 0.86,
+                    "helixWave": 0.16,
+                    "vortexTightness": 0.56,
+                    "vortexSpeed": 0.72,
+                    "rosePetals": 5,
+                    "lorenzScale": 0.22,
+                    "atomOrbits": 4,
+                    "fibonacciTurns": 1.6,
+                    "cascadeStreams": 5,
+                    "mobiusTwist": 0.5,
+                    "mobiusVolume": 1.2,
+                    "rippleFreq": 0.8,
+                    "rippleRings": 4,
+                    "pendulumDrift": 0.24,
+                    "trefoilScale": 0.22,
+                    "focusPull": 0.86,
+                    "pulsarJetWidth": 0.1,
+                    "pulsarRotation": 0.26,
+                    "pulsarJetSpeed": 1,
+                    "flicker": 0.04,
+                    "pathWeights": {
+                        "brownian": 0.3,
+                        "lissajous": 0,
+                        "orbital": 0,
+                        "scan": 0,
+                        "erratic": 0,
+                        "downward": 0,
+                        "pulse": 0,
+                        "converge": 0.7,
+                        "infinity": 0,
+                        "toroid": 0,
+                        "spring": 0,
+                        "cylindrical": 0,
+                        "helix": 0,
+                        "vortex": 0,
+                        "rose": 0,
+                        "lorenz": 0,
+                        "atom": 0,
+                        "fibonacci": 0,
+                        "cascade": 0,
+                        "mobius": 0,
+                        "ripple": 0,
+                        "pendulum": 0,
+                        "trefoil": 0,
+                        "intenseFocus": 0,
+                        "standby": 0
+                    }
+                }
+            }
+        },
+        {
+            "id": "thinking",
+            "controls": {
+                "movement": {
+                    "orbitalRadius": 0.62,
+                    "pathWeights": {
+                        "brownian": 0.1,
+                        "orbital": 0.9
+                    }
+                }
+            }
+        }
+    ]
+}

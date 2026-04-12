@@ -1,0 +1,453 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digi-sales-rep/schemas/emotion-spec.v1.schema.json",
+  "title": "EmotionSpecV1",
+  "description": "Canonical emotion contract shared by LIS and Robot runtimes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "id",
+    "label",
+    "accentHex",
+    "star",
+    "blob",
+    "bloom",
+    "movement",
+    "behaviors"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accentHex": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "star": {
+      "$ref": "#/$defs/starBlobChannelStar"
+    },
+    "blob": {
+      "$ref": "#/$defs/starBlobChannelBlob"
+    },
+    "bloom": {
+      "$ref": "#/$defs/bloom"
+    },
+    "movement": {
+      "$ref": "#/$defs/movement"
+    },
+    "behaviors": {
+      "$ref": "#/$defs/behaviors"
+    }
+  },
+  "$defs": {
+    "hsl100": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "h",
+        "s",
+        "l"
+      ],
+      "properties": {
+        "h": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "s": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "l": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "starBlobChannelStar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "size",
+        "speed",
+        "opacity",
+        "twinkleRate",
+        "bloomRadius",
+        "color"
+      ],
+      "properties": {
+        "count": {
+          "type": "number",
+          "minimum": 0
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "twinkleRate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bloomRadius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "color": {
+          "$ref": "#/$defs/hsl100"
+        }
+      }
+    },
+    "starBlobChannelBlob": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "size",
+        "speed",
+        "opacity",
+        "softness",
+        "bloomRadius",
+        "color"
+      ],
+      "properties": {
+        "count": {
+          "type": "number",
+          "minimum": 0
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0
+        },
+        "speed": {
+          "type": "number",
+          "minimum": 0
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "softness": {
+          "type": "number",
+          "minimum": 0
+        },
+        "bloomRadius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "color": {
+          "$ref": "#/$defs/hsl100"
+        }
+      }
+    },
+    "bloom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "threshold",
+        "intensity",
+        "radius"
+      ],
+      "properties": {
+        "threshold": {
+          "type": "number",
+          "minimum": 0
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "pathWeights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brownian",
+        "lissajous",
+        "orbital",
+        "scan",
+        "erratic",
+        "downward",
+        "pulse",
+        "converge",
+        "infinity",
+        "toroid",
+        "spring",
+        "cylindrical",
+        "helix",
+        "vortex",
+        "rose",
+        "lorenz",
+        "atom",
+        "fibonacci",
+        "cascade",
+        "mobius",
+        "ripple",
+        "pendulum",
+        "trefoil",
+        "intenseFocus",
+        "standby"
+      ],
+      "properties": {
+        "brownian": { "type": "number", "minimum": 0 },
+        "lissajous": { "type": "number", "minimum": 0 },
+        "orbital": { "type": "number", "minimum": 0 },
+        "scan": { "type": "number", "minimum": 0 },
+        "erratic": { "type": "number", "minimum": 0 },
+        "downward": { "type": "number", "minimum": 0 },
+        "pulse": { "type": "number", "minimum": 0 },
+        "converge": { "type": "number", "minimum": 0 },
+        "infinity": { "type": "number", "minimum": 0 },
+        "toroid": { "type": "number", "minimum": 0 },
+        "spring": { "type": "number", "minimum": 0 },
+        "cylindrical": { "type": "number", "minimum": 0 },
+        "helix": { "type": "number", "minimum": 0 },
+        "vortex": { "type": "number", "minimum": 0 },
+        "rose": { "type": "number", "minimum": 0 },
+        "lorenz": { "type": "number", "minimum": 0 },
+        "atom": { "type": "number", "minimum": 0 },
+        "fibonacci": { "type": "number", "minimum": 0 },
+        "cascade": { "type": "number", "minimum": 0 },
+        "mobius": { "type": "number", "minimum": 0 },
+        "ripple": { "type": "number", "minimum": 0 },
+        "pendulum": { "type": "number", "minimum": 0 },
+        "trefoil": { "type": "number", "minimum": 0 },
+        "intenseFocus": { "type": "number", "minimum": 0 },
+        "standby": { "type": "number", "minimum": 0 }
+      }
+    },
+    "pathThicknessByPath": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "brownian": { "type": "number", "minimum": 0 },
+        "lissajous": { "type": "number", "minimum": 0 },
+        "orbital": { "type": "number", "minimum": 0 },
+        "scan": { "type": "number", "minimum": 0 },
+        "erratic": { "type": "number", "minimum": 0 },
+        "downward": { "type": "number", "minimum": 0 },
+        "pulse": { "type": "number", "minimum": 0 },
+        "converge": { "type": "number", "minimum": 0 },
+        "infinity": { "type": "number", "minimum": 0 },
+        "toroid": { "type": "number", "minimum": 0 },
+        "spring": { "type": "number", "minimum": 0 },
+        "cylindrical": { "type": "number", "minimum": 0 },
+        "helix": { "type": "number", "minimum": 0 },
+        "vortex": { "type": "number", "minimum": 0 },
+        "rose": { "type": "number", "minimum": 0 },
+        "lorenz": { "type": "number", "minimum": 0 },
+        "atom": { "type": "number", "minimum": 0 },
+        "fibonacci": { "type": "number", "minimum": 0 },
+        "cascade": { "type": "number", "minimum": 0 },
+        "mobius": { "type": "number", "minimum": 0 },
+        "ripple": { "type": "number", "minimum": 0 },
+        "pendulum": { "type": "number", "minimum": 0 },
+        "trefoil": { "type": "number", "minimum": 0 },
+        "intenseFocus": { "type": "number", "minimum": 0 },
+        "standby": { "type": "number", "minimum": 0 }
+      }
+    },
+    "movementParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lissajousA",
+        "lissajousB",
+        "lissajousDelta",
+        "orbitalRadius",
+        "scanAngle",
+        "pulseFrequency",
+        "pulseAmplitude",
+        "convergeStrength",
+        "convergeTargetX",
+        "convergeTargetY",
+        "infinityScaleX",
+        "infinityScaleY",
+        "infinitySpread",
+        "infinityThickness",
+        "toroidRadius",
+        "toroidTubeRadius",
+        "toroidSphereRadius",
+        "springRadius",
+        "springPitch",
+        "springSpeed",
+        "cylindricalRadius",
+        "cylindricalPitch",
+        "cylindricalSpeed",
+        "helixRadius",
+        "helixPitch",
+        "helixSpeed",
+        "helixWave",
+        "vortexTightness",
+        "vortexSpeed",
+        "rosePetals",
+        "lorenzScale",
+        "atomOrbits",
+        "fibonacciTurns",
+        "cascadeStreams",
+        "mobiusTwist",
+        "mobiusVolume",
+        "rippleFreq",
+        "rippleRings",
+        "pendulumDrift",
+        "trefoilScale",
+        "pulsarJetWidth",
+        "pulsarRotation",
+        "pulsarJetSpeed",
+        "pulsarPrecession"
+      ],
+      "properties": {
+        "lissajousA": { "type": "number" },
+        "lissajousB": { "type": "number" },
+        "lissajousDelta": { "type": "number" },
+        "orbitalRadius": { "type": "number", "minimum": 0 },
+        "scanAngle": { "type": "number" },
+        "pulseFrequency": { "type": "number", "minimum": 0 },
+        "pulseAmplitude": { "type": "number", "minimum": 0 },
+        "convergeStrength": { "type": "number", "minimum": 0, "maximum": 1 },
+        "convergeTargetX": { "type": "number" },
+        "convergeTargetY": { "type": "number" },
+        "infinityScaleX": { "type": "number", "minimum": 0 },
+        "infinityScaleY": { "type": "number", "minimum": 0 },
+        "infinitySpread": { "type": "number", "minimum": 0 },
+        "infinityThickness": { "type": "number", "minimum": 0 },
+        "toroidRadius": { "type": "number", "minimum": 0 },
+        "toroidTubeRadius": { "type": "number", "minimum": 0 },
+        "toroidSphereRadius": { "type": "number", "minimum": 0 },
+        "springRadius": { "type": "number", "minimum": 0 },
+        "springPitch": { "type": "number", "minimum": 0 },
+        "springSpeed": { "type": "number", "minimum": 0 },
+        "cylindricalRadius": { "type": "number", "minimum": 0 },
+        "cylindricalPitch": { "type": "number", "minimum": 0 },
+        "cylindricalSpeed": { "type": "number", "minimum": 0 },
+        "helixRadius": { "type": "number", "minimum": 0 },
+        "helixPitch": { "type": "number", "minimum": 0 },
+        "helixSpeed": { "type": "number", "minimum": 0 },
+        "helixWave": { "type": "number", "minimum": 0 },
+        "vortexTightness": { "type": "number", "minimum": 0 },
+        "vortexSpeed": { "type": "number", "minimum": 0 },
+        "rosePetals": { "type": "number", "minimum": 1 },
+        "lorenzScale": { "type": "number", "minimum": 0 },
+        "atomOrbits": { "type": "number", "minimum": 1 },
+        "fibonacciTurns": { "type": "number", "minimum": 0 },
+        "cascadeStreams": { "type": "number", "minimum": 1 },
+        "mobiusTwist": { "type": "number" },
+        "mobiusVolume": { "type": "number", "minimum": 0 },
+        "rippleFreq": { "type": "number", "minimum": 0 },
+        "rippleRings": { "type": "number", "minimum": 1 },
+        "pendulumDrift": { "type": "number", "minimum": 0 },
+        "trefoilScale": { "type": "number", "minimum": 0 },
+        "pulsarJetWidth": { "type": "number", "minimum": 0 },
+        "pulsarRotation": { "type": "number" },
+        "pulsarJetSpeed": { "type": "number", "minimum": 0 },
+        "pulsarPrecession": { "type": "number", "minimum": 0 }
+      }
+    },
+    "movement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speed",
+        "centerBias",
+        "depthLayers",
+        "parallaxIntensity",
+        "jitter",
+        "flicker",
+        "focusPull",
+        "pathThickness",
+        "pathWeights",
+        "params"
+      ],
+      "properties": {
+        "speed": {
+          "type": "number",
+          "minimum": 0
+        },
+        "centerBias": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "depthLayers": {
+          "type": "number",
+          "minimum": 1
+        },
+        "parallaxIntensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "jitter": {
+          "type": "number",
+          "minimum": 0
+        },
+        "flicker": {
+          "type": "number",
+          "minimum": 0
+        },
+        "focusPull": {
+          "type": "number",
+          "minimum": 0
+        },
+        "pathThickness": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Global spread factor around each path centerline; higher values render thicker particle ribbons."
+        },
+        "pathWeights": {
+          "$ref": "#/$defs/pathWeights"
+        },
+        "pathThicknessByPath": {
+          "$ref": "#/$defs/pathThicknessByPath"
+        },
+        "params": {
+          "$ref": "#/$defs/movementParams"
+        }
+      }
+    },
+    "behaviors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "betrayalHueSwing",
+        "sleepBreathingOpacity"
+      ],
+      "properties": {
+        "betrayalHueSwing": {
+          "type": "boolean"
+        },
+        "sleepBreathingOpacity": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
