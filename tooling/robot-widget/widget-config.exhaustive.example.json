@@ -1,0 +1,216 @@
+{
+    "description": "Exhaustive sample config for tooling/robot-widget/build-widget.mjs",
+    "defaultEmotionId": "missionControlCustom",
+    "widgetOptions": {
+        "size": 96,
+        "showUi": false,
+        "transitionDuration": 1.1,
+        "densityScale": 0.31,
+        "pixelRatioCap": 1.8,
+        "autoplayMs": 3600,
+        "layerEmotions": false,
+        "explicitStarDensityNormalization": true,
+        "overlays": {
+            "scanline": {
+                "enabled": true,
+                "intensity": 0.2,
+                "speed": 0.3
+            },
+            "grain": {
+                "enabled": true,
+                "intensity": 0.14,
+                "size": 0.72
+            },
+            "crt": {
+                "enabled": false,
+                "intensity": 0.08,
+                "lineWidth": 0.32
+            },
+            "galaxy": {
+                "enabled": true,
+                "angle": 0.14,
+                "tilt": 0.78,
+                "density": 0.46,
+                "glow": 0.56,
+                "arms": 5,
+                "speed": 0.22,
+                "radius": 0.74
+            }
+        },
+        "reflection": {
+            "specular": {
+                "x": 0.35,
+                "y": 0.25,
+                "size": 0.21,
+                "intensity": 0.44
+            },
+            "fresnel": {
+                "width": 0.17,
+                "intensity": 0.37,
+                "color": {
+                    "h": 202,
+                    "s": 62,
+                    "l": 78
+                }
+            }
+        }
+    },
+    "emotions": [
+        "calm",
+        {
+            "id": "thinking",
+            "label": "Thinking Deep",
+            "accent": "#7f8ef4",
+            "controls": {
+                "movement": {
+                    "speed": 0.52,
+                    "orbitalRadius": 0.64,
+                    "pathWeights": {
+                        "brownian": 0.08,
+                        "orbital": 0.92
+                    }
+                },
+                "star": {
+                    "twinkleRate": 1.8,
+                    "bloomRadius": 8
+                },
+                "blob": {
+                    "bloomRadius": 11
+                }
+            }
+        },
+        {
+            "id": "focus",
+            "label": "Focus Beam",
+            "accent": "#62d9b8",
+            "controls": {
+                "movement": {
+                    "speed": 0.61,
+                    "focusPull": 0.92,
+                    "convergeStrength": 0.84,
+                    "convergeTargetY": -0.04,
+                    "pathWeights": {
+                        "brownian": 0.22,
+                        "converge": 0.78
+                    }
+                },
+                "bloom": {
+                    "intensity": 1.02,
+                    "radius": 1.14
+                }
+            }
+        },
+        {
+            "id": "missionControlCustom",
+            "label": "Mission Control",
+            "accent": "#5ad0ff",
+            "controls": {
+                "star": {
+                    "count": 4900,
+                    "size": 11,
+                    "opacity": 0.9,
+                    "twinkleRate": 2.1,
+                    "speed": 1.02,
+                    "bloomRadius": 12,
+                    "color": {
+                        "h": 198,
+                        "s": 78,
+                        "l": 86
+                    }
+                },
+                "blob": {
+                    "count": 14,
+                    "size": 58,
+                    "opacity": 0.72,
+                    "softness": 3.6,
+                    "speed": 0.66,
+                    "bloomRadius": 18,
+                    "color": {
+                        "h": 182,
+                        "s": 64,
+                        "l": 58
+                    }
+                },
+                "bloom": {
+                    "threshold": 0.5,
+                    "intensity": 1.15,
+                    "radius": 1.25
+                },
+                "movement": {
+                    "speed": 0.72,
+                    "centerBias": 0.7,
+                    "depthLayers": 4,
+                    "parallaxIntensity": 2.8,
+                    "jitter": 0.22,
+                    "pulseFrequency": 1.3,
+                    "convergeStrength": 0.76,
+                    "convergeTargetY": -0.05,
+                    "lissajousA": 5,
+                    "lissajousB": 3,
+                    "lissajousDelta": 1.4,
+                    "orbitalRadius": 0.58,
+                    "scanAngle": 0.22,
+                    "infinityThickness": 0.11,
+                    "toroidRadius": 0.52,
+                    "toroidTubeRadius": 0.16,
+                    "toroidSphereRadius": 0.2,
+                    "springRadius": 0.34,
+                    "springPitch": 1.6,
+                    "springSpeed": 0.9,
+                    "cylindricalRadius": 0.38,
+                    "cylindricalPitch": 1.48,
+                    "cylindricalSpeed": 0.68,
+                    "helixRadius": 0.36,
+                    "helixPitch": 1.5,
+                    "helixSpeed": 0.92,
+                    "helixWave": 0.22,
+                    "vortexTightness": 0.62,
+                    "vortexSpeed": 0.88,
+                    "rosePetals": 7,
+                    "lorenzScale": 0.24,
+                    "atomOrbits": 5,
+                    "fibonacciTurns": 1.9,
+                    "cascadeStreams": 6,
+                    "mobiusTwist": 0.62,
+                    "mobiusVolume": 1.6,
+                    "rippleFreq": 1.05,
+                    "rippleRings": 6,
+                    "pendulumDrift": 0.31,
+                    "trefoilScale": 0.24,
+                    "focusPull": 0.88,
+                    "pulsarJetWidth": 0.12,
+                    "pulsarRotation": 0.33,
+                    "pulsarJetSpeed": 1.25,
+                    "flicker": 0.08,
+                    "pathWeights": {
+                        "brownian": 0.06,
+                        "lissajous": 0.09,
+                        "orbital": 0.08,
+                        "scan": 0.02,
+                        "erratic": 0.03,
+                        "downward": 0.01,
+                        "pulse": 0.05,
+                        "converge": 0.08,
+                        "infinity": 0.06,
+                        "toroid": 0.06,
+                        "spring": 0.05,
+                        "cylindrical": 0.04,
+                        "helix": 0.05,
+                        "vortex": 0.05,
+                        "rose": 0.03,
+                        "lorenz": 0.02,
+                        "atom": 0.03,
+                        "fibonacci": 0.03,
+                        "cascade": 0.02,
+                        "mobius": 0.03,
+                        "ripple": 0.03,
+                        "pendulum": 0.02,
+                        "trefoil": 0.02,
+                        "intenseFocus": 0.06,
+                        "standby": 0.03
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -49,7 +49,8 @@ Precedence:
 - If config includes `emotions`, that list is used.
 - Otherwise `--emotions` (or `EMOTIONS`) is used.
 
-See `robot-widget/widget-config.example.json` for a complete example.
+See `robot-widget/widget-config.example.json` for a practical example.
+See `robot-widget/widget-config.exhaustive.example.json` for an exhaustive all-fields sample.
 
 ## 4) Embed in Any Website
 
